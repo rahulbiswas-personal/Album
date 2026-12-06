@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "id": "new-zealand",
+  "title": "New Zealand",
+  "subtitle": "12 Nov – 4 Dec 2026",
+  "categories": [
+    "Running",
+    "Hiking",
+    "Museums",
+    "Food",
+    "Others"
+  ],
+  "cover": "",
+  "stops": [
+    {
+      "id": "auckland",
+      "name": "Auckland",
+      "lat": -36.8485,
+      "lng": 174.7633,
+      "from": "2026-11-12",
+      "to": "2026-11-15",
+      "arriveBy": "",
+      "note": "",
+      "groups": []
+    },
+    {
+      "id": "hobbiton",
+      "name": "Hobbiton Movie Set",
+      "lat": -37.8722,
+      "lng": 175.6829,
+      "from": "2026-11-15",
+      "to": "2026-11-15",
+      "arriveBy": "drive",
+      "note": "Afternoon tour on the way to Rotorua.",
+      "groups": []
+    },
+    {
+      "id": "rotorua",
+      "name": "Rotorua",
+      "lat": -38.1368,
+      "lng": 176.2497,
+      "from": "2026-11-15",
+      "to": "2026-11-17",
+      "arriveBy": "drive",
+      "note": "",
+      "groups": []
+    },
+    {
+      "id": "turangi",
+      "name": "Tūrangi and Tongariro",
+      "lat": -38.9889,
+      "lng": 175.8086,
+      "from": "2026-11-17",
+      "to": "2026-11-20",
+      "arriveBy": "drive",
+      "note": "Tongariro Alpine Crossing on 18 Nov.",
+      "groups": []
+    },
+    {
+      "id": "wellington",
+      "name": "Wellington",
+      "lat": -41.2865,
+      "lng": 174.7762,
+      "from": "2026-11-20",
+      "to": "2026-11-23",
+      "arriveBy": "drive",
+      "note": "",
+      "groups": []
+    },
+    {
+      "id": "queenstown",
+      "name": "Queenstown",
+      "lat": -45.0312,
+      "lng": 168.6626,
+      "from": "2026-11-23",
+      "to": "2026-11-26",
+      "arriveBy": "flight",
+      "note": "Biked the Arrow River Bridges Trail from Arrowtown on 25 Nov.",
+      "groups": []
+    },
+    {
+      "id": "aoraki-mount-cook",
+      "name": "Aoraki / Mount Cook",
+      "lat": -43.7196,
+      "lng": 170.0935,
+      "from": "2026-11-26",
+      "to": "2026-11-28",
+      "arriveBy": "drive",
+      "note": "Campervan leg begins. Stayed at White Horse Hill Campsite.",
+      "groups": []
+    },
+    {
+      "id": "wanaka",
+      "name": "Wānaka",
+      "lat": -44.7032,
+      "lng": 169.1321,
+      "from": "2026-11-28",
+      "to": "2026-11-29",
+      "arriveBy": "drive",
+      "note": "",
+      "groups": []
+    },
+    {
+      "id": "milford-sound",
+      "name": "Milford Sound",
+      "lat": -44.6714,
+      "lng": 167.9256,
+      "from": "2026-11-29",
+      "to": "2026-11-30",
+      "arriveBy": "drive",
+      "note": "",
+      "groups": []
+    },
+    {
+      "id": "christchurch",
+      "name": "Christchurch",
+      "lat": -43.5321,
+      "lng": 172.6362,
+      "from": "",
+      "to": "",
+      "arriveBy": "flight",
+      "note": "",
+      "groups": []
+    }
+  ]
+}

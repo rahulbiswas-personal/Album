@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Album editor</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="lib/common.css">
+<style>
+  :root { --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f6f3; --accent:#c2410c; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+          --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --panel:460px; --top:54px; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font-family:var(--sans); color:var(--ink); background:var(--bg); font-size:14px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  [hidden] { display:none !important; }
+  button { cursor:pointer; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 11px; white-space:nowrap; }
+  .btn:hover { background:#f3f4f6; }
+  .btn.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .btn.primary:hover { background:#111827; }
+  .btn.accent { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btn.small { padding:3px 8px; font-size:12.5px; }
+  .btn.danger { color:var(--bad); }
+  .btn:disabled { opacity:.45; cursor:default; }
+  input[type=text], input[type=date], input[type=url], input[type=password], select, textarea {
+    border:1px solid #d1d5db; border-radius:7px; padding:6px 8px; background:#fff; width:100%; font-size:16px; }
+  textarea { resize:vertical; min-height:58px; line-height:1.45; }
+  label.f { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; font-weight:600; letter-spacing:.02em; }
+
+  /* Top toolbar */
+  #top { position:fixed; top:0; left:0; right:0; min-height:var(--top); display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 12px;
+         background:#fff; border-bottom:1px solid var(--line); z-index:1000; }
+  #top .brand { font-weight:700; margin-right:4px; }
+  #top .grow { flex:1; }
+  #status { font-size:12.5px; color:var(--muted); max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #status.dirty { color:var(--warn); font-weight:600; }
+  #collSel { width:auto; max-width:220px; font-size:14px; }
+
+  #map { position:fixed; top:var(--top); left:0; bottom:0; right:var(--panel); background:#dfe7ea; }
+  #map.adding, #map.adding .leaflet-interactive { cursor: crosshair; }
+  #addHint { position:fixed; top:calc(var(--top) + 12px); left:calc((100% - var(--panel))/2); transform:translateX(-50%); z-index:900;
+             background:var(--accent); color:#fff; padding:8px 14px; border-radius:999px; box-shadow:0 3px 12px rgba(0,0,0,.25); white-space:nowrap; }
+  #addHint button { margin-left:10px; background:rgba(255,255,255,.2); border:0; color:#fff; border-radius:999px; padding:2px 10px; }
+
+  #panel { position:fixed; top:var(--top); right:0; bottom:0; width:var(--panel); background:var(--bg); border-left:1px solid var(--line);
+           overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 16px 60px; }
+  .sect { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+  .sect h3 { margin:0 0 8px; font-size:15px; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row > * { flex:1; min-width:0; }
+  .row > .btn, .row > .fixed { flex:0 0 auto; }
+  .muted { color:var(--muted); }
+  .hint { font-size:12.5px; color:var(--muted); margin:6px 0 0; line-height:1.45; }
+  .hint ol { margin:4px 0 0; padding-left:18px; }
+
+  #results { margin-top:6px; }
+  #results button { display:block; width:100%; text-align:left; border:0; background:none; padding:8px 6px; border-radius:6px; font-size:13px; }
+  #results button:hover { background:#f3f4f6; }
+
+  .stops { list-style:none; margin:0; padding:0; }
+  .stops li { display:grid; grid-template-columns:22px 28px 1fr auto; gap:8px; align-items:center; padding:7px 6px; border-radius:8px; }
+  .stops li:hover { background:#f6f5f2; }
+  .stops li.dragover { box-shadow: inset 0 3px 0 var(--accent); }
+  .stops .grip { cursor:grab; color:#9ca3af; text-align:center; user-select:none; }
+  .stops .n { width:26px; height:26px; border-radius:50%; border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:12px; background:#fff; }
+  .stops .nm { font-weight:600; cursor:pointer; }
+  .stops .meta { font-size:12px; color:var(--muted); }
+  .stops .modepick { width:auto; font-size:13px; padding:3px 4px; }
+  .warnline { color:var(--warn); font-size:12px; }
+
+  .drop { border:2px dashed #cbd5e1; border-radius:10px; padding:14px; text-align:center; color:var(--muted); margin-top:8px; }
+  .drop.over { border-color:var(--accent); background:#fff7ed; color:var(--accent); }
+  .group { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; }
+  .group h4 { margin:0 0 6px; font-size:14px; display:flex; justify-content:space-between; }
+  .photos { display:grid; grid-template-columns:1fr; gap:10px; margin-top:8px; }
+  .ph { display:grid; grid-template-columns:96px 1fr; gap:10px; }
+  .ph .thumb { width:96px; height:96px; border-radius:7px; object-fit:cover; background:#e5e7eb; display:block; }
+  .ph .ph-missing { width:96px; height:96px; border-radius:7px; background:#e5e7eb; font-size:11px; color:var(--muted);
+                    display:flex; align-items:center; justify-content:center; text-align:center; padding:4px; word-break:break-all; }
+  .ph textarea { min-height:52px; }
+  .ph .tools { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; align-items:center; }
+  .ph .tools select { width:auto; font-size:13px; padding:2px 4px; }
+  .ph .cover { color:var(--accent); font-size:12px; font-weight:600; }
+  .progress { font-size:12.5px; color:var(--accent); margin-top:6px; }
+
+  dialog { border:0; border-radius:14px; padding:20px 22px; width:min(540px, 94vw); max-height:90vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(0,0,0,.35); }
+  dialog h2 { margin:0 0 6px; font-size:18px; }
+  dialog .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; flex-wrap:wrap; }
+  dialog .actions .left { margin-right:auto; }
+
+  #toast { position:fixed; bottom:20px; left:20px; z-index:3000; background:var(--ink); color:#fff; padding:10px 14px; border-radius:10px;
+           max-width:min(440px, calc(100vw - 40px)); box-shadow:0 6px 20px rgba(0,0,0,.3); line-height:1.4; }
+  #toast.bad { background:var(--bad); }
+  #busy { position:fixed; inset:0; z-index:2500; background:rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; }
+  #busy div { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 22px; box-shadow:0 8px 30px rgba(0,0,0,.15); font-weight:600; }
+
+  /* iPad in portrait and other narrow screens: map on top, panel below */
+  @media (max-width: 900px) {
+    :root { --panel: 100%; }
+    #map { right:0; bottom:auto; height:38vh; }
+    #panel { top:calc(var(--top) + 38vh); width:auto; left:0; border-left:0; border-top:1px solid var(--line); }
+    #addHint { left:50%; }
+    #status { max-width:160px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="top">
+  <span class="brand">📍 Album editor</span>
+  <button class="btn primary" id="connectGh" title="Edit the album stored on GitHub">Connect to GitHub</button>
+  <button class="btn" id="openFolder" hidden title="Edit a copy of the website folder on this computer">Open folder</button>
+  <select id="collSel" title="Collection" hidden></select>
+  <button class="btn" id="newColl" hidden>＋ New</button>
+  <button class="btn" id="collSettings" hidden>Collection</button>
+  <button class="btn" id="siteSettings" hidden>Site</button>
+  <span class="grow"></span>
+  <span id="status">Not connected</span>
+  <button class="btn accent" id="save" disabled>Save</button>
+</div>
+
+<div id="map"></div>
+<div id="addHint" hidden>Tap the map to place the new stop <button id="cancelAdd">Cancel</button></div>
+
+<aside id="panel"><div id="panelBody"></div></aside>
+
+<!-- Connect to GitHub -->
+<dialog id="dlgGh">
+  <h2>Connect to GitHub</h2>
+  <p class="hint">The editor reads and saves your album directly on GitHub. These details stay in this browser on this device only.</p>
+  <div class="row">
+    <div><label class="f">GitHub user name</label><input type="text" id="ghOwner" autocapitalize="off" autocorrect="off" placeholder="yourname"></div>
+    <div><label class="f">Project (repository) name</label><input type="text" id="ghRepo" autocapitalize="off" autocorrect="off" placeholder="albums"></div>
+  </div>
+  <label class="f">Branch</label><input type="text" id="ghBranch" autocapitalize="off" autocorrect="off" value="main">
+  <label class="f">Access token</label><input type="password" id="ghToken" autocapitalize="off" autocorrect="off" placeholder="github_pat_…">
+  <div class="hint">How to get a token (once):
+    <ol>
+      <li>On github.com, open your profile picture → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+      <li>Name it “Album editor”. Pick an expiry date.</li>
+      <li>Repository access: <b>Only select repositories</b> → choose your album project.</li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+      <li>Generate, copy the token, and paste it here.</li>
+    </ol>
+    Anyone using this browser on this device could save to your album, so only connect on your own devices.
+  </div>
+  <div class="actions">
+    <button class="btn danger left" id="ghForget">Forget on this device</button>
+    <button class="btn" id="ghCancel">Cancel</button>
+    <button class="btn primary" id="ghOk">Connect</button>
+  </div>
+</dialog>
+
+<!-- New collection -->
+<dialog id="dlgNew">
+  <h2>New collection</h2>
+  <p class="hint">A collection is one trip or theme. It gets its own folder, map and link.</p>
+  <label class="f">Title</label><input type="text" id="newTitle" placeholder="e.g. Japan 2027">
+  <label class="f">Folder name (used in the link)</label><input type="text" id="newId" autocapitalize="off" placeholder="japan-2027">
+  <label class="f">Categories (comma separated)</label><input type="text" id="newCats" value="Running, Hiking, Museums, Food, Others">
+  <div class="actions"><button class="btn" id="newCancel">Cancel</button><button class="btn primary" id="newOk">Create</button></div>
+</dialog>
+
+<!-- Collection settings -->
+<dialog id="dlgColl">
+  <h2>Collection settings</h2>
+  <label class="f">Title</label><input type="text" id="cTitle">
+  <label class="f">Subtitle (shown under the title)</label><input type="text" id="cSub" placeholder="e.g. 12 Nov – 4 Dec 2026">
+  <label class="f">Categories (comma separated, in display order)</label><input type="text" id="cCats">
+  <p class="hint">To remove a category, first move or delete its photos. Renaming here creates a new, empty category.</p>
+  <label class="f">Cover photo</label><div id="cCover" class="hint"></div>
+  <div class="actions"><button class="btn" id="cCancel">Cancel</button><button class="btn primary" id="cOk">Apply</button></div>
+</dialog>
+
+<!-- Site settings -->
+<dialog id="dlgSite">
+  <h2>Site settings</h2>
+  <label class="f">Site title (home page)</label><input type="text" id="sTitle" placeholder="Rahul’s photo albums">
+  <label class="f">Home page subtitle</label><input type="text" id="sSub" placeholder="Trips and collections, on a map.">
+  <label class="f">Website address</label><input type="url" id="sUrl" autocapitalize="off" placeholder="https://yourname.github.io/albums/">
+  <p class="hint">Needed for WhatsApp and email link previews. Use the address GitHub Pages gives you, ending with “/”.</p>
+  <div class="actions"><button class="btn" id="sCancel">Cancel</button><button class="btn primary" id="sOk">Apply</button></div>
+</dialog>
+
+<div id="toast" hidden></div>
+<div id="busy" hidden><div id="busyText">Working…</div></div>
+<input type="file" id="photoPick" accept="image/*" multiple hidden>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/album.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = Album.escapeHtml;
+  const FULL_EDGE = 2000, THUMB_EDGE = 480;     // longest side in pixels for web copies
+  const FULL_Q = 0.82, THUMB_Q = 0.75;          // JPEG quality (0–1)
+  const GH_KEY = 'albumEditor.github';          // where connection details are kept in this browser
+
+  /* =====================================================================
+     Storage back-ends. Both offer the same functions, with paths measured
+     from the website folder (e.g. "collections/new-zealand/album.json"):
+       readText(path), readBlob(path), commit({writes, deletes}), label
+     ===================================================================== */
+
+  // 1) GitHub: reads and saves straight to the repository, one commit per save.
+  function GitHubStore(cfg) {
+    const api = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+    const headers = { 'Authorization': `Bearer ${cfg.token}`, 'X-GitHub-Api-Version': '2022-11-28' };
+    async function gh(path, opts = {}) {
+      const r = await fetch(api + path, Object.assign({}, opts, { headers: Object.assign({}, headers, opts.headers || {}) }));
+      if (!r.ok) {
+        let msg = ''; try { msg = (await r.json()).message; } catch (e) {}
+        const err = new Error(friendly(r.status, msg)); err.status = r.status; throw err;
+      }
+      return r;
+    }
+    function friendly(status, msg) {
+      if (status === 401) return 'GitHub didn’t accept the token. It may be wrong or expired.';
+      if (status === 403) return 'The token isn’t allowed to do this. Check it has “Contents: Read and write” for this project.' + (msg ? ` (${msg})` : '');
+      if (status === 404) return 'Not found on GitHub.' + (msg ? ` (${msg})` : '');
+      if (status === 409 || status === 422) return 'GitHub rejected the save' + (msg ? `: ${msg}` : '') + '. Please try again.';
+      return `GitHub error ${status}${msg ? ': ' + msg : ''}`;
+    }
+    const contents = p => `/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(cfg.branch)}`;
+    function blobToBase64(blob) {
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(String(fr.result).split(',')[1]);
+        fr.onerror = rej; fr.readAsDataURL(blob);
+      });
+    }
+    return {
+      kind: 'github', label: `${cfg.owner}/${cfg.repo}`,
+      async check() {
+        const info = await (await gh('')).json();
+        if (info.permissions && !info.permissions.push) throw new Error('This token can read the project but not save to it.');
+        return info;
+      },
+      async readText(path) {
+        try { return await (await gh(contents(path), { headers: { Accept: 'application/vnd.github.raw+json' } })).text(); }
+        catch (e) { if (e.status === 404) return null; throw e; }
+      },
+      async readBlob(path) {
+        try { return await (await gh(contents(path), { headers: { Accept: 'application/vnd.github.raw+json' } })).blob(); }
+        catch (e) { return null; }
+      },
+      // The current version id of a file, used to notice changes made from another device.
+      async version(path) {
+        try { return (await (await gh(contents(path))).json()).sha; } catch (e) { return null; }
+      },
+      async commit({ writes, deletes, message, progress }) {
+        const ref = await (await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`)).json();
+        const head = ref.object.sha;
+        const baseTree = (await (await gh(`/git/commits/${head}`)).json()).tree.sha;
+        const tree = [];
+        let n = 0;
+        for (const [path, data] of writes) {
+          progress && progress(`Uploading ${++n} of ${writes.size}…`);
+          const body = typeof data === 'string'
+            ? { content: data, encoding: 'utf-8' }
+            : { content: await blobToBase64(data), encoding: 'base64' };
+          const blob = await (await gh('/git/blobs', { method: 'POST', body: JSON.stringify(body) })).json();
+          tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+        }
+        for (const path of deletes) tree.push({ path, mode: '100644', type: 'blob', sha: null });
+        progress && progress('Saving to GitHub…');
+        const newTree = (await (await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree }) })).json()).sha;
+        const commit = (await (await gh('/git/commits', { method: 'POST',
+          body: JSON.stringify({ message, tree: newTree, parents: [head] }) })).json()).sha;
+        await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, { method: 'PATCH', body: JSON.stringify({ sha: commit }) });
+      }
+    };
+  }
+
+  // 2) A folder on this computer (Chrome or Edge on a Mac or PC only).
+  function FolderStore(root) {
+    async function dirAt(path, create) {
+      let d = root;
+      for (const part of path.split('/').filter(Boolean)) d = await d.getDirectoryHandle(part, { create });
+      return d;
+    }
+    async function fileAt(path, create) {
+      const parts = path.split('/').filter(Boolean), name = parts.pop();
+      return (await dirAt(parts.join('/'), create)).getFileHandle(name, { create });
+    }
+    return {
+      kind: 'folder', label: `folder “${root.name}”`,
+      async readText(path) { try { return await (await (await fileAt(path)).getFile()).text(); } catch (e) { return null; } },
+      async readBlob(path) { try { return await (await fileAt(path)).getFile(); } catch (e) { return null; } },
+      async version(path) { try { return String((await (await fileAt(path)).getFile()).lastModified); } catch (e) { return null; } },
+      async commit({ writes, deletes, progress }) {
+        let n = 0;
+        for (const [path, data] of writes) {
+          progress && progress(`Writing ${++n} of ${writes.size}…`);
+          const w = await (await fileAt(path, true)).createWritable(); await w.write(data); await w.close();
+        }
+        for (const path of deletes) {
+          const parts = path.split('/'), name = parts.pop();
+          try { await (await dirAt(parts.join('/'))).removeEntry(name); } catch (e) { /* already gone */ }
+        }
+      }
+    };
+  }
+
+  // ---------------- State ----------------
+  let store = null;           // the open back-end (GitHub or folder)
+  let site = {};              // collections/site.json
+  let index = { collections: [] };  // collections/index.json
+  let collId = null;          // folder name of the open collection
+  let album = null;           // the open album.json, as an object
+  let albumVersion = null;    // version of album.json when it was opened, to spot edits from another device
+  let selected = -1;          // stop being edited, -1 = list view
+  let dirty = false, siteDirty = false;
+  let addMode = null;         // null, or the position where a new stop will be inserted
+  const pending = new Map();  // new photo files: path inside the collection -> Blob
+  const toDelete = new Set(); // photo files to delete (paths inside the collection)
+  const urlCache = new Map(); // path -> object URL for thumbnails
+
+  // ---------------- Map ----------------
+  const map = L.map('map', { worldCopyJump: true }).setView([-41, 173], 5);
+  // The toolbar can wrap onto two lines on narrow screens; keep the map and panel just below it.
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--top', $('top').offsetHeight + 'px');
+    map.invalidateSize();
+  }).observe($('top'));
+  L.tileLayer(Album.OSM_TILES, { maxZoom: 19, attribution: Album.OSM_ATTRIBUTION }).addTo(map);
+  let drawn = null, legend = null;
+
+  function redrawMap(fit) {
+    if (drawn) drawn.remove();
+    if (legend) legend.remove();
+    if (!album) return;
+    drawn = Album.drawAlbum(L, map, album, {
+      draggable: true, activeIndex: selected,
+      onStopClick: i => select(i),
+      onStopDrag: (i, lat, lng) => {
+        const s = album.stops[i];
+        s.lat = round(lat); s.lng = round(lng);
+        clearRoutesTouching(i);
+        markDirty(); redrawMap(); render();
+      }
+    });
+    legend = Album.legendControl(L, album).addTo(map);
+    if (fit) Album.fitAlbum(L, map, album, 40);
+  }
+
+  map.on('click', e => {
+    if (addMode === null || !album) return;
+    const at = addMode;
+    setAddMode(null);
+    addStop({ name: 'New stop', lat: e.latlng.lat, lng: e.latlng.lng }, at, true);
+  });
+  function setAddMode(pos) {
+    addMode = pos;
+    $('map').classList.toggle('adding', pos !== null);
+    $('addHint').hidden = pos === null;
+  }
+  $('cancelAdd').onclick = () => setAddMode(null);
+
+  // ---------------- Helpers ----------------
+  const round = n => Math.round(n * 1e5) / 1e5;
+  function toast(text, bad, ms = 4500) {
+    const t = $('toast'); t.textContent = text; t.className = bad ? 'bad' : ''; t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms);
+  }
+  function busy(text) { $('busy').hidden = !text; if (text) $('busyText').textContent = text; }
+  function markDirty() { dirty = true; updateStatus(); }
+  function updateStatus() {
+    const st = $('status');
+    const unsaved = dirty || siteDirty;
+    if (!store) { st.textContent = 'Not connected'; st.className = ''; }
+    else if (unsaved) { st.textContent = 'Unsaved changes'; st.className = 'dirty'; }
+    else { st.textContent = album ? `Saved · ${store.label}` : store.label; st.className = ''; }
+    $('save').disabled = !store || !unsaved;
+    ['newColl', 'siteSettings'].forEach(id => $(id).hidden = !store);
+    $('collSettings').hidden = !album;
+  }
+  window.addEventListener('beforeunload', e => { if (dirty || siteDirty) { e.preventDefault(); e.returnValue = ''; } });
+  function confirmDiscard() { return !(dirty || siteDirty) || confirm('You have unsaved changes. Discard them?'); }
+  function clearRoutesTouching(i) {
+    [i, i + 1].forEach(j => { if (album.stops[j]) { delete album.stops[j].route; delete album.stops[j].routeKm; } });
+  }
+  const parseJson = (text, fallback) => { try { return text ? JSON.parse(text) : fallback; } catch (e) { return fallback; } };
+
+  async function photoSrc(path) {
+    if (urlCache.has(path)) return urlCache.get(path);
+    let blob = pending.get(path);
+    if (!blob && store && collId) blob = await store.readBlob(`collections/${collId}/${path}`);
+    if (!blob) return null;
+    const u = URL.createObjectURL(blob); urlCache.set(path, u); return u;
+  }
+
+  // ---------------- Connecting ----------------
+  function savedGh() { try { return JSON.parse(localStorage.getItem(GH_KEY) || 'null'); } catch (e) { return null; } }
+  function guessFromAddress() {
+    // On https://yourname.github.io/albums/editor.html, guess the user and project names.
+    const m = /^([^.]+)\.github\.io$/i.exec(location.hostname);
+    if (!m) return {};
+    const first = location.pathname.split('/').filter(Boolean)[0];
+    return { owner: m[1], repo: first && !first.endsWith('.html') ? first : `${m[1]}.github.io` };
+  }
+
+  $('connectGh').onclick = () => {
+    const c = savedGh() || Object.assign({ branch: 'main' }, guessFromAddress());
+    $('ghOwner').value = c.owner || ''; $('ghRepo').value = c.repo || '';
+    $('ghBranch').value = c.branch || 'main'; $('ghToken').value = c.token || '';
+    $('dlgGh').showModal();
+  };
+  $('ghCancel').onclick = e => { e.preventDefault(); $('dlgGh').close(); };
+  $('ghForget').onclick = e => {
+    e.preventDefault();
+    try { localStorage.removeItem(GH_KEY); } catch (err) {}
+    $('ghToken').value = '';
+    toast('Connection details removed from this device.');
+  };
+  $('ghOk').onclick = async e => {
+    e.preventDefault();
+    const cfg = { owner: $('ghOwner').value.trim(), repo: $('ghRepo').value.trim(),
+                  branch: $('ghBranch').value.trim() || 'main', token: $('ghToken').value.trim() };
+    if (!cfg.owner || !cfg.repo || !cfg.token) { toast('Please fill in all the fields.', true); return; }
+    if (!confirmDiscard()) return;
+    $('dlgGh').close();
+    await connect(GitHubStore(cfg), () => { try { localStorage.setItem(GH_KEY, JSON.stringify(cfg)); } catch (err) {} });
+  };
+
+  async function connect(s, onOk) {
+    busy('Connecting…');
+    try {
+      if (s.check) await s.check();
+      store = s;
+      onOk && onOk();
+      site = parseJson(await store.readText('collections/site.json'), {});
+      index = parseJson(await store.readText('collections/index.json'), { collections: [] });
+      index.collections = index.collections || [];
+      resetPhotos(); album = null; collId = null; dirty = siteDirty = false;
+      fillCollSelect();
+      if (index.collections.length) await openCollection(index.collections[0].id);
+      else { render(); updateStatus(); }
+      $('connectGh').classList.remove('primary');
+      toast(`Connected to ${store.label}.`);
+    } catch (err) {
+      console.error(err); toast(err.message, true, 9000);
+    } finally { busy(null); updateStatus(); }
+  }
+
+  // Folder mode: only offered where the browser supports it (Chrome/Edge on a computer).
+  if ('showDirectoryPicker' in window) $('openFolder').hidden = false;
+  $('openFolder').onclick = async () => {
+    if (!confirmDiscard()) return;
+    try {
+      const h = await window.showDirectoryPicker({ id: 'album-site', mode: 'readwrite' });
+      try { await h.getFileHandle('index.html'); }
+      catch (e) { if (!confirm(`“${h.name}” doesn’t contain index.html. Use it as the website folder anyway?`)) return; }
+      await connect(FolderStore(h));
+    } catch (e) { if (e.name !== 'AbortError') toast('Couldn’t open that folder: ' + e.message, true); }
+  };
+
+  function fillCollSelect() {
+    const sel = $('collSel');
+    sel.hidden = !index.collections.length;
+    sel.innerHTML = index.collections.map(c => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
+    if (collId) sel.value = collId;
+  }
+  $('collSel').onchange = async e => {
+    if (!confirmDiscard()) { e.target.value = collId; return; }
+    await openCollection(e.target.value);
+  };
+
+  async function openCollection(id) {
+    busy('Opening…');
+    try {
+      const path = `collections/${id}/album.json`;
+      const a = parseJson(await store.readText(path), null);
+      if (!a) { toast(`Couldn’t read ${path}`, true); return; }
+      albumVersion = await store.version(path);
+      resetPhotos();
+      collId = id; album = Album.normalise(a); album.id = id;
+      selected = -1; dirty = false;
+      fillCollSelect(); redrawMap(true); render();
+    } finally { busy(null); updateStatus(); }
+  }
+
+  function resetPhotos() {
+    urlCache.forEach(u => URL.revokeObjectURL(u)); urlCache.clear();
+    pending.clear(); toDelete.clear();
+  }
+
+  // ---------------- New collection ----------------
+  $('newColl').onclick = () => {
+    if (!confirmDiscard()) return;
+    $('newTitle').value = ''; $('newId').value = ''; $('newId').dataset.touched = '';
+    $('dlgNew').showModal(); $('newTitle').focus();
+  };
+  $('newTitle').oninput = () => { if (!$('newId').dataset.touched) $('newId').value = Album.slug($('newTitle').value); };
+  $('newId').oninput = () => { $('newId').dataset.touched = '1'; };
+  $('newCancel').onclick = e => { e.preventDefault(); $('dlgNew').close(); };
+  $('newOk').onclick = e => {
+    e.preventDefault();
+    const title = $('newTitle').value.trim();
+    const id = Album.slug($('newId').value || title);
+    if (!title) { toast('Please enter a title.', true); return; }
+    if (index.collections.some(c => c.id === id)) { toast(`A collection called “${id}” already exists.`, true); return; }
+    const cats = $('newCats').value.split(',').map(s => s.trim()).filter(Boolean);
+    resetPhotos();
+    collId = id; albumVersion = null;
+    album = Album.normalise({ id, title, categories: cats.length ? cats : ['Others'], stops: [] });
+    selected = -1;
+    $('dlgNew').close();
+    markDirty(); redrawMap(); render();
+    toast('Collection created. Add stops, then press Save.');
+  };
+
+  // ---------------- Collection & site settings ----------------
+  $('collSettings').onclick = () => {
+    $('cTitle').value = album.title; $('cSub').value = album.subtitle; $('cCats').value = album.categories.join(', ');
+    $('cCover').textContent = album.cover ? album.cover.split('/').pop() : 'None yet. Use “Set as cover” under any photo.';
+    $('dlgColl').showModal();
+  };
+  $('cCancel').onclick = e => { e.preventDefault(); $('dlgColl').close(); };
+  $('cOk').onclick = e => {
+    e.preventDefault();
+    const cats = $('cCats').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!cats.length) { toast('Keep at least one category.', true); return; }
+    const inUse = new Set();
+    album.stops.forEach(s => s.groups.forEach(g => { if (g.photos.length) inUse.add(g.category); }));
+    const missing = [...inUse].filter(c => !cats.includes(c));
+    if (missing.length) { toast(`These categories still have photos: ${missing.join(', ')}. Move or delete them first.`, true, 7000); return; }
+    album.title = $('cTitle').value.trim() || album.title;
+    album.subtitle = $('cSub').value.trim();
+    album.categories = cats;
+    album.stops.forEach(s => s.groups = s.groups.filter(g => cats.includes(g.category)));
+    $('dlgColl').close(); markDirty(); render();
+  };
+
+  $('siteSettings').onclick = () => {
+    $('sTitle').value = site.title || ''; $('sSub').value = site.subtitle || ''; $('sUrl').value = site.baseUrl || '';
+    $('dlgSite').showModal();
+  };
+  $('sCancel').onclick = e => { e.preventDefault(); $('dlgSite').close(); };
+  $('sOk').onclick = e => {
+    e.preventDefault();
+    let u = $('sUrl').value.trim();
+    if (u && !u.endsWith('/')) u += '/';
+    site = { title: $('sTitle').value.trim(), subtitle: $('sSub').value.trim(), baseUrl: u };
+    siteDirty = true;
+    $('dlgSite').close(); updateStatus();
+    toast('Press Save to keep the site settings.');
+  };
+
+  // ---------------- Stops ----------------
+  function addStop(data, at, reverseName) {
+    const stop = Album.normalise({ categories: ['x'], stops: [Object.assign({
+      arriveBy: album.stops.length ? 'drive' : ''
+    }, data)] }).stops[0];
+    let id = Album.slug(stop.name), n = 2;
+    while (album.stops.some(s => s.id === id)) id = Album.slug(stop.name) + '-' + n++;
+    stop.id = id; stop.lat = round(stop.lat); stop.lng = round(stop.lng);
+    const pos = (at === null || at === undefined || at > album.stops.length) ? album.stops.length : at;
+    album.stops.splice(pos, 0, stop);
+    if (pos === 0 && album.stops[1]) { stop.arriveBy = ''; album.stops[1].arriveBy = album.stops[1].arriveBy || 'drive'; }
+    clearRoutesTouching(pos);
+    selected = pos;
+    markDirty(); redrawMap(); render();
+    if (reverseName) reverseGeocode(stop);
+  }
+
+  async function reverseGeocode(stop) {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${stop.lat}&lon=${stop.lng}`);
+      const j = await r.json(), a = j.address || {};
+      const nm = a.city || a.town || a.village || a.hamlet || a.suburb || a.county || j.name;
+      if (nm && stop.name === 'New stop') { stop.name = nm; render(); redrawMap(); }
+    } catch (e) { /* name stays "New stop" */ }
+  }
+
+  function select(i) {
+    selected = i;
+    if (drawn) drawn.setActive(i);
+    render();
+    $('panel').scrollTop = 0;
+    if (i >= 0) map.panTo([album.stops[i].lat, album.stops[i].lng]);
+  }
+
+  function moveStop(from, to) {
+    if (to < 0 || to >= album.stops.length || from === to) return;
+    const [s] = album.stops.splice(from, 1);
+    album.stops.splice(to, 0, s);
+    [from, from + 1, to, to + 1].forEach(k => { if (album.stops[k]) { delete album.stops[k].route; delete album.stops[k].routeKm; } });
+    album.stops[0].arriveBy = '';
+    album.stops.forEach((x, k) => { if (k > 0 && !x.arriveBy) x.arriveBy = 'drive'; });
+    if (selected === from) selected = to;
+    markDirty(); redrawMap(); render();
+  }
+
+  // ---------------- Search ----------------
+  async function search(q, box, onPick) {
+    box.innerHTML = '<div class="hint">Searching…</div>';
+    const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(q);   // pasted "lat, lng"
+    if (m) { box.innerHTML = ''; onPick({ name: 'New stop', lat: +m[1], lng: +m[2] }, true); return; }
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&q=${encodeURIComponent(q)}`);
+      if (!r.ok) throw new Error(r.status);
+      const list = await r.json();
+      if (!list.length) { box.innerHTML = '<div class="hint">No places found. Try another spelling, or tap the map.</div>'; return; }
+      box.innerHTML = list.map((p, k) => `<button data-k="${k}">📍 ${esc(p.display_name)}</button>`).join('');
+      box.querySelectorAll('button').forEach(b => b.onclick = () => {
+        const p = list[+b.dataset.k]; box.innerHTML = '';
+        onPick({ name: p.name || p.display_name.split(',')[0], lat: +p.lat, lng: +p.lon }, false);
+      });
+    } catch (e) {
+      box.innerHTML = '<div class="hint">Search isn’t available right now. Tap the map instead, or paste coordinates like “-45.03, 168.66”.</div>';
+    }
+  }
+
+  // ---------------- Road routes ----------------
+  async function fetchRoute(i) {
+    const s = album.stops[i], p = album.stops[i - 1];
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${p.lng},${p.lat};${s.lng},${s.lat}?overview=simplified&geometries=geojson`);
+    if (!r.ok) throw new Error('routing service replied ' + r.status);
+    const j = await r.json();
+    if (!j.routes || !j.routes.length) throw new Error('no road route found');
+    s.route = j.routes[0].geometry.coordinates.map(([lng, lat]) => [round(lat), round(lng)]);
+    s.routeKm = Math.round(j.routes[0].distance / 1000);
+  }
+  async function fetchAllRoutes() {
+    const todo = album.stops.map((s, i) => i).filter(i => i > 0 && album.stops[i].arriveBy === 'drive' && !album.stops[i].route);
+    if (!todo.length) { toast('All drives already have road routes.'); return; }
+    let ok = 0, bad = 0;
+    for (const i of todo) {
+      toast(`Getting road routes… ${ok + bad + 1} of ${todo.length}`, false, 60000);
+      try { await fetchRoute(i); ok++; } catch (e) { bad++; }
+      await new Promise(r => setTimeout(r, 1100));   // be gentle with the free service
+    }
+    markDirty(); redrawMap(); render();
+    toast(bad ? `Got ${ok} road routes. ${bad} failed; they stay as straight lines.` : `Got ${ok} road routes.`, !!bad, 6000);
+  }
+
+  // ---------------- Photos ----------------
+  function loadImage(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { res(img); URL.revokeObjectURL(url); };
+      img.onerror = () => { rej(new Error('unreadable image')); URL.revokeObjectURL(url); };
+      img.src = url;
+    });
+  }
+  function toJpeg(img, edge, quality) {
+    // Drawing onto a canvas makes a clean copy without hidden photo data (camera details, GPS location).
+    const scale = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, w, h);
+    return new Promise((res, rej) => c.toBlob(b => b ? res({ blob: b, w, h }) : rej(new Error('could not convert')), 'image/jpeg', quality));
+  }
+
+  async function addPhotos(files, stop, category) {
+    files = [...files].filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    if (!files.length) return;
+    let g = stop.groups.find(x => x.category === category);
+    if (!g) { g = { category, caption: '', photos: [] }; stop.groups.push(g); }
+    const known = new Set();
+    album.stops.forEach(s => s.groups.forEach(x => x.photos.forEach(p => p.orig && known.add(p.orig))));
+    let done = 0; const failed = [], dupes = [];
+    for (const f of files) {
+      const key = `${f.name}|${f.size}`;
+      if (known.has(key)) { dupes.push(f.name); continue; }
+      busy(`Preparing photo ${done + failed.length + 1} of ${files.length - dupes.length}…`);
+      try {
+        const img = await loadImage(f);
+        const full = await toJpeg(img, FULL_EDGE, FULL_Q);
+        const thumb = await toJpeg(img, THUMB_EDGE, THUMB_Q);
+        const name = `${stop.id}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.jpg`;
+        pending.set(`photos/${name}`, full.blob);
+        pending.set(`photos/thumbs/${name}`, thumb.blob);
+        g.photos.push({ file: `photos/${name}`, thumb: `photos/thumbs/${name}`, caption: '', w: full.w, h: full.h, orig: key });
+        known.add(key); done++;
+      } catch (e) { console.error(e); failed.push(f.name); }
+    }
+    busy(null);
+    markDirty(); render();
+    const msgs = [`Added ${done} photo${done === 1 ? '' : 's'}.`];
+    if (dupes.length) msgs.push(`Skipped ${dupes.length} already in this album.`);
+    if (failed.length) msgs.push(`Couldn’t read ${failed.length} (${failed.slice(0, 3).join(', ')}). If they are HEIC files, export them as JPEG first.`);
+    toast(msgs.join(' '), !!failed.length, failed.length ? 9000 : 4500);
+  }
+
+  function deletePhoto(g, k) {
+    const p = g.photos[k];
+    [p.file, p.thumb].filter(Boolean).forEach(path => {
+      if (pending.has(path)) pending.delete(path); else toDelete.add(path);
+      if (urlCache.has(path)) { URL.revokeObjectURL(urlCache.get(path)); urlCache.delete(path); }
+    });
+    g.photos.splice(k, 1);
+    if (album.cover === p.file) album.cover = '';
+    markDirty();
+  }
+
+  // ---------------- Side panel ----------------
+  function render() {
+    const body = $('panelBody');
+    if (!store) {
+      body.innerHTML = `<div class="sect"><h3>Welcome</h3>
+        <ol class="hint" style="font-size:14px">
+          <li>Tap <b>Connect to GitHub</b> and enter your details (first time only on each device).</li>
+          <li>Pick a collection at the top, or create a new one with <b>＋ New</b>.</li>
+          <li>Add stops, photos and captions, then tap <b>Save</b>. The website updates within a few minutes.</li>
+        </ol>
+        ${'showDirectoryPicker' in window ? '<p class="hint">On this computer you can also edit a copy of the website folder with <b>Open folder</b>. Then upload the changes to GitHub yourself.</p>' : ''}
+      </div>`;
+      return;
+    }
+    if (!album) {
+      body.innerHTML = `<div class="sect"><h3>No collection open</h3><p class="hint">Create one with <b>＋ New</b>.</p></div>`;
+      return;
+    }
+    if (selected >= 0 && album.stops[selected]) renderStop(body, selected);
+    else { selected = -1; renderList(body); }
+  }
+
+  function modeOptions(cur) {
+    return Object.entries(Album.MODES).map(([k, m]) =>
+      `<option value="${k}" ${k === cur ? 'selected' : ''}>${m.icon} ${m.label}</option>`).join('');
+  }
+
+  function renderList(body) {
+    const noRoute = album.stops.filter((s, i) => i > 0 && s.arriveBy === 'drive' && !s.route).length;
+    body.innerHTML = `
+      <div class="sect">
+        <h3>${esc(album.title)}</h3>
+        <div class="muted">${album.stops.length} stop${album.stops.length === 1 ? '' : 's'} · folder <code>${esc(collId)}</code></div>
+      </div>
+      <div class="sect">
+        <h3>Add a stop</h3>
+        <div class="row"><input type="text" id="q" placeholder="Search a place, or paste “lat, lng”" enterkeyhint="search"><button class="btn" id="qGo">Search</button></div>
+        <div id="results"></div>
+        <div class="row" style="margin-top:8px"><button class="btn" id="clickAdd">📍 Tap on the map instead</button><span></span></div>
+        <p class="hint">New stops go at the end. To put one between two stops, open the earlier stop and use “Add a stop after this one”.</p>
+      </div>
+      <div class="sect">
+        <h3>Stops in trip order</h3>
+        ${album.stops.length ? '' : '<p class="muted">No stops yet.</p>'}
+        <ol class="stops" id="stopList">${album.stops.map((s, i) => {
+          const n = s.groups.reduce((t, g) => t + g.photos.length, 0);
+          return `<li draggable="true" data-i="${i}">
+            <span class="grip" title="Drag to reorder">⋮⋮</span>
+            <span class="n">${i + 1}</span>
+            <span><div class="nm" data-open="${i}">${esc(s.name)}</div>
+              <div class="meta">${esc(Album.formatDates(s.from, s.to)) || '<span class="warnline">no dates</span>'} · ${n} photo${n === 1 ? '' : 's'}</div></span>
+            ${i > 0 ? `<select class="modepick" data-mode="${i}" title="How you got here">${modeOptions(s.arriveBy)}</select>` : '<span class="meta">start</span>'}
+          </li>`; }).join('')}</ol>
+        <p class="hint">Tap a name to edit it. To reorder, drag ⋮⋮ (on a computer) or use ▲ ▼ inside a stop.</p>
+        ${noRoute ? `<div class="row" style="margin-top:10px"><button class="btn" id="allRoutes">🛣 Get road routes for ${noRoute} drive${noRoute === 1 ? '' : 's'}</button><span></span></div>
+          <p class="hint">Drives without a road route show as straight lines.</p>` : ''}
+      </div>`;
+    const go = () => { const q = $('q').value.trim(); if (q) search(q, $('results'), (d, rev) => addStop(d, null, rev)); };
+    $('qGo').onclick = go;
+    $('q').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('clickAdd').onclick = () => setAddMode(album.stops.length);
+    if ($('allRoutes')) $('allRoutes').onclick = fetchAllRoutes;
+    body.querySelectorAll('[data-open]').forEach(el => el.onclick = () => select(+el.dataset.open));
+    body.querySelectorAll('[data-mode]').forEach(el => el.onchange = () => {
+      const s = album.stops[+el.dataset.mode]; s.arriveBy = el.value;
+      if (s.arriveBy !== 'drive') { delete s.route; delete s.routeKm; }
+      markDirty(); redrawMap(); render();
+    });
+    let dragFrom = null;
+    body.querySelectorAll('#stopList li').forEach(li => {
+      li.ondragstart = e => { dragFrom = +li.dataset.i; e.dataTransfer.effectAllowed = 'move'; };
+      li.ondragover = e => { e.preventDefault(); li.classList.add('dragover'); };
+      li.ondragleave = () => li.classList.remove('dragover');
+      li.ondrop = e => { e.preventDefault(); li.classList.remove('dragover'); if (dragFrom !== null) moveStop(dragFrom, +li.dataset.i); dragFrom = null; };
+    });
+  }
+
+  function renderStop(body, i) {
+    const s = album.stops[i], prev = album.stops[i - 1];
+    body.innerHTML = `
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn" id="back">← All stops</button><span></span>
+        <button class="btn small" id="up" ${i === 0 ? 'disabled' : ''} title="Move earlier">▲</button>
+        <button class="btn small" id="down" ${i === album.stops.length - 1 ? 'disabled' : ''} title="Move later">▼</button>
+      </div>
+      <div class="sect">
+        <h3>Stop ${i + 1} of ${album.stops.length}</h3>
+        <label class="f">Name</label><input type="text" id="sName" value="${esc(s.name)}">
+        <div class="row">
+          <div><label class="f">From</label><input type="date" id="sFrom" value="${esc(s.from)}"></div>
+          <div><label class="f">To</label><input type="date" id="sTo" value="${esc(s.to)}"></div>
+        </div>
+        ${i > 0 ? `<label class="f">Arrived from ${esc(prev.name)} by</label>
+          <div class="row"><select id="sMode">${modeOptions(s.arriveBy)}</select>
+          ${s.arriveBy === 'drive' ? `<button class="btn fixed" id="sRoute">${s.route ? '↻ Refresh road' : '🛣 Get road route'}</button>` : ''}</div>
+          ${s.arriveBy === 'drive' ? `<p class="hint" id="routeInfo">${s.route ? `Road route saved${s.routeKm ? ` (about ${s.routeKm} km)` : ''}. <a href="#" id="sNoRoute">Use a straight line instead</a>` : 'Shown as a straight line until you get the road route.'}</p>` : ''}`
+          : '<p class="hint">This is the first stop, so there is no travel line into it.</p>'}
+        <label class="f">Location</label>
+        <div class="hint">${s.lat}, ${s.lng} — drag the pin on the map to move it.</div>
+        <label class="f">Note about this place</label>
+        <textarea id="sNote" placeholder="What happened here, in a few lines">${esc(s.note)}</textarea>
+      </div>
+      <div class="sect">
+        <h3>Photos</h3>
+        <div class="row"><select id="pCat">${album.categories.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+          <button class="btn fixed" id="pAdd">＋ Add photos</button></div>
+        <div class="drop" id="drop">On a computer you can also drag photos here. They go into the category above.</div>
+        <div id="groups"></div>
+      </div>
+      <div class="sect">
+        <div class="row"><button class="btn" id="insertAfter">＋ Add a stop after this one</button>
+          <button class="btn danger fixed" id="delStop">Delete stop</button></div>
+      </div>`;
+
+    $('back').onclick = () => select(-1);
+    $('up').onclick = () => moveStop(i, i - 1);
+    $('down').onclick = () => moveStop(i, i + 1);
+    $('sName').oninput = e => { s.name = e.target.value; markDirty(); };
+    $('sName').onchange = () => redrawMap();
+    $('sFrom').onchange = e => { s.from = e.target.value; if (!s.to || s.to < s.from) { s.to = s.from; $('sTo').value = s.to; } markDirty(); };
+    $('sTo').onchange = e => { s.to = e.target.value; markDirty(); };
+    $('sNote').oninput = e => { s.note = e.target.value; markDirty(); };
+    if ($('sMode')) $('sMode').onchange = e => {
+      s.arriveBy = e.target.value; if (s.arriveBy !== 'drive') { delete s.route; delete s.routeKm; }
+      markDirty(); redrawMap(); render();
+    };
+    if ($('sRoute')) $('sRoute').onclick = async () => {
+      $('routeInfo').textContent = 'Getting the road route…';
+      try { await fetchRoute(i); markDirty(); redrawMap(); render(); }
+      catch (e) { $('routeInfo').textContent = 'Couldn’t get a road route (' + e.message + '). It stays a straight line.'; }
+    };
+    if ($('sNoRoute')) $('sNoRoute').onclick = e => { e.preventDefault(); delete s.route; delete s.routeKm; markDirty(); redrawMap(); render(); };
+    $('insertAfter').onclick = () => { select(-1); setAddMode(i + 1); };
+    $('delStop').onclick = () => {
+      const n = s.groups.reduce((t, g) => t + g.photos.length, 0);
+      if (!confirm(`Delete “${s.name}”${n ? ` and its ${n} photo${n === 1 ? '' : 's'}` : ''}?`)) return;
+      s.groups.forEach(g => { while (g.photos.length) deletePhoto(g, g.photos.length - 1); });
+      album.stops.splice(i, 1);
+      if (album.stops[i]) { delete album.stops[i].route; delete album.stops[i].routeKm; }
+      if (album.stops[0]) album.stops[0].arriveBy = '';
+      selected = -1; markDirty(); redrawMap(); render();
+    };
+
+    $('pAdd').onclick = () => $('photoPick').click();
+    $('photoPick').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addPhotos(f, s, $('pCat').value); };
+    const drop = $('drop');
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addPhotos(e.dataTransfer.files, s, $('pCat').value); };
+
+    renderGroups(s);
+  }
+
+  function renderGroups(s) {
+    const box = $('groups');
+    const groups = Album.groupsWithPhotos(album, s);
+    if (!groups.length) { box.innerHTML = '<p class="hint">No photos yet.</p>'; return; }
+    box.innerHTML = groups.map(g => {
+      const gi = s.groups.indexOf(g);
+      return `<div class="group">
+        <h4><span>${esc(g.category)}</span><span class="muted">${g.photos.length}</span></h4>
+        <textarea data-gcap="${gi}" placeholder="Caption for ${esc(g.category)} at this stop (optional)">${esc(g.caption)}</textarea>
+        <div class="photos">${g.photos.map((p, k) => `
+          <div class="ph">
+            <div data-img="${esc(p.thumb || p.file)}"><div class="ph-missing">Loading…</div></div>
+            <div>
+              <textarea data-pcap="${gi}:${k}" placeholder="Photo caption (optional)">${esc(p.caption)}</textarea>
+              <div class="tools">
+                <button class="btn small" data-mv="${gi}:${k}:-1" ${k === 0 ? 'disabled' : ''} title="Move earlier">◀</button>
+                <button class="btn small" data-mv="${gi}:${k}:1" ${k === g.photos.length - 1 ? 'disabled' : ''} title="Move later">▶</button>
+                <select data-mc="${gi}:${k}" title="Move to another category">
+                  ${album.categories.map(c => `<option ${c === g.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+                ${album.cover === p.file ? '<span class="cover">★ Cover</span>' : `<button class="btn small" data-cover="${gi}:${k}">☆ Set as cover</button>`}
+                <button class="btn small danger" data-del="${gi}:${k}" title="Delete photo">🗑</button>
+              </div>
+            </div>
+          </div>`).join('')}</div>
+      </div>`;
+    }).join('');
+
+    const gp = v => v.split(':').map(Number);
+    box.querySelectorAll('[data-gcap]').forEach(t => t.oninput = () => { s.groups[+t.dataset.gcap].caption = t.value; markDirty(); });
+    box.querySelectorAll('[data-pcap]').forEach(t => t.oninput = () => {
+      const [gi, k] = gp(t.dataset.pcap); s.groups[gi].photos[k].caption = t.value; markDirty(); });
+    box.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+      const [gi, k, d] = gp(b.dataset.mv); const arr = s.groups[gi].photos;
+      [arr[k], arr[k + d]] = [arr[k + d], arr[k]]; markDirty(); renderGroups(s); });
+    box.querySelectorAll('[data-mc]').forEach(sel => sel.onchange = () => {
+      const [gi, k] = gp(sel.dataset.mc); const [p] = s.groups[gi].photos.splice(k, 1);
+      let g = s.groups.find(x => x.category === sel.value);
+      if (!g) { g = { category: sel.value, caption: '', photos: [] }; s.groups.push(g); }
+      g.photos.push(p); markDirty(); renderGroups(s); });
+    box.querySelectorAll('[data-cover]').forEach(b => b.onclick = () => {
+      const [gi, k] = gp(b.dataset.cover); album.cover = s.groups[gi].photos[k].file; markDirty(); renderGroups(s);
+      toast('Cover photo set. It shows on the home page and in link previews.'); });
+    box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      if (!confirm('Delete this photo from the album?')) return;
+      const [gi, k] = gp(b.dataset.del); deletePhoto(s.groups[gi], k); renderGroups(s); });
+    box.querySelectorAll('[data-img]').forEach(async el => {
+      const u = await photoSrc(el.dataset.img);
+      el.innerHTML = u ? `<img class="thumb" src="${u}" alt="">` : `<div class="ph-missing">${esc(el.dataset.img.split('/').pop())}</div>`;
+    });
+  }
+
+  // ---------------- Saving ----------------
+  function albumForSave() {
+    const a = JSON.parse(JSON.stringify(album));
+    a.id = collId;
+    a.stops.forEach(s => { s.groups = s.groups.filter(g => g.photos.length || g.caption); });
+    return a;
+  }
+
+  function sharePage(a) {
+    const baseUrl = site.baseUrl || '';
+    const target = `../?c=${encodeURIComponent(collId)}`;
+    // The small copy of the cover is used: messaging apps load small images more reliably.
+    const img = a.cover && baseUrl ? `${baseUrl}collections/${collId}/${a.cover.replace(/^photos\//, 'photos/thumbs/')}` : '';
+    const first = a.stops[0], last = a.stops[a.stops.length - 1];
+    const desc = a.subtitle || (first ? Album.formatDates(first.from, last.to) : '') || 'Photo album';
+    return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>${esc(a.title)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(a.title)}">
+<meta property="og:description" content="${esc(desc)}">
+${baseUrl ? `<meta property="og:url" content="${esc(baseUrl)}share/${esc(collId)}.html">` : ''}
+${img ? `<meta property="og:image" content="${esc(img)}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
+<meta http-equiv="refresh" content="0; url=${esc(target)}">
+</head><body>
+<p>Opening <a href="${esc(target)}">${esc(a.title)}</a>…</p>
+<script>location.replace(${JSON.stringify(target)});<\/script>
+</body></html>
+`;
+  }
+
+  function indexEntry(a) {
+    const first = a.stops[0], last = a.stops[a.stops.length - 1];
+    return { id: collId, title: a.title,
+             subtitle: a.subtitle || (first ? Album.formatDates(first.from, last.to) : ''),
+             cover: a.cover ? a.cover.replace(/^photos\//, 'photos/thumbs/') : '' };
+  }
+
+  async function save() {
+    if (!store || !(dirty || siteDirty)) return;
+    const writes = new Map(), deletes = [];
+    let photoCount = 0;
+    if (album && dirty) {
+      const path = `collections/${collId}/album.json`;
+      // Warn if the album was changed from another device since it was opened here.
+      if (albumVersion) {
+        const now = await store.version(path);
+        if (now && now !== albumVersion &&
+            !confirm('This album was changed somewhere else (for example on another device) since you opened it here. Saving will replace those changes. Save anyway?')) return;
+      }
+      const a = albumForSave();
+      const base = `collections/${collId}/`;
+      for (const [p, blob] of pending) { writes.set(base + p, blob); photoCount++; }
+      for (const p of toDelete) deletes.push(base + p);
+      writes.set(path, JSON.stringify(a, null, 2) + '\n');
+      writes.set(`share/${collId}.html`, sharePage(a));
+      const e = indexEntry(a), k = index.collections.findIndex(c => c.id === collId);
+      if (k >= 0) index.collections[k] = e; else index.collections.push(e);
+      writes.set('collections/index.json', JSON.stringify(index, null, 2) + '\n');
+    }
+    if (siteDirty) {
+      writes.set('collections/site.json', JSON.stringify(site, null, 2) + '\n');
+      if (album) writes.set(`share/${collId}.html`, sharePage(albumForSave()));
+    }
+    busy('Saving…');
+    try {
+      await store.commit({ writes, deletes, progress: busy,
+        message: `Update ${album && dirty ? album.title : 'site settings'}` + (photoCount ? ` (${photoCount / 2} new photo${photoCount === 2 ? '' : 's'})` : '') });
+      pending.clear(); toDelete.clear();
+      dirty = siteDirty = false;
+      if (album) albumVersion = await store.version(`collections/${collId}/album.json`);
+      fillCollSelect();
+      toast(store.kind === 'github' ? 'Saved to GitHub. The website updates within a few minutes.'
+                 : 'Saved in the folder. Upload the changed files to GitHub to update the website.', false, 7000);
+      if (!site.baseUrl) setTimeout(() => toast('Tip: add your website address in Site settings so shared links show a preview.', false, 7000), 7200);
+    } catch (err) {
+      console.error(err); toast('Save failed: ' + err.message + ' Nothing was lost — try Save again.', true, 10000);
+    } finally { busy(null); updateStatus(); }
+  }
+  $('save').onclick = save;
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+    if (e.key === 'Escape' && addMode !== null) setAddMode(null);
+  });
+
+  // Start: reconnect automatically if this device was connected before.
+  render(); updateStatus();
+  const prev = savedGh();
+  if (prev && prev.token) connect(GitHubStore(prev));
+})();
+</script>
+</body>
+</html>

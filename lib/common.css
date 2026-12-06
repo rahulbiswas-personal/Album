@@ -1,0 +1,18 @@
+/* Styles shared by the viewer and the editor: numbered stop pins and the map legend. */
+.stop-pin { background: transparent; border: 0; }
+.stop-pin span {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; color: #1f2937; border: 2.5px solid #1f2937;
+  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  transition: transform .15s ease, background .15s ease;
+}
+.stop-pin:hover span { transform: scale(1.12); }
+.stop-pin.active span { background: #c2410c; color: #fff; border-color: #fff; transform: scale(1.2); }
+.legend {
+  background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 8px;
+  font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2937;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.legend-row { display: flex; align-items: center; gap: 6px; }

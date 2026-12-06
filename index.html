@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo albums</title>
+<meta name="description" content="Trip photo albums on a map">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="lib/common.css">
+<style>
+  :root {
+    --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --paper: #fbfaf7;
+    --accent: #c2410c; --panel-w: 420px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  button { font: inherit; color: inherit; }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Home page: list of collections ---------- */
+  #home { max-width: 980px; margin: 0 auto; padding: 48px 20px 64px; }
+  #home h1 { font-family: var(--serif); font-weight: 600; font-size: 38px; margin: 0 0 6px; }
+  #home .lead { color: var(--muted); margin: 0 0 32px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+  .card { display: block; text-decoration: none; background: #fff; border-radius: 14px; overflow: hidden;
+          box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.05); transition: transform .15s; }
+  .card:hover { transform: translateY(-3px); }
+  .card .cover { aspect-ratio: 4/3; background: #e7e5e0 center/cover no-repeat; }
+  .card .body { padding: 14px 16px 16px; }
+  .card h2 { font-family: var(--serif); font-size: 21px; margin: 0 0 4px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* ---------- Collection page ---------- */
+  #collection { position: fixed; inset: 0; }
+  #map { position: absolute; inset: 0; right: var(--panel-w); background: #dfe7ea; }
+  header.bar {
+    position: absolute; top: 12px; left: 12px; z-index: 600; max-width: calc(100% - var(--panel-w) - 24px);
+    background: rgba(255,255,255,.95); border-radius: 12px; padding: 10px 14px 10px 10px;
+    display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  }
+  header.bar .home { text-decoration: none; font-size: 20px; padding: 2px 6px; border-radius: 8px; }
+  header.bar .home:hover { background: #f3f4f6; }
+  header.bar h1 { font-family: var(--serif); font-size: 19px; margin: 0; line-height: 1.2; }
+  header.bar p { margin: 1px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  #panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel-w); z-index: 700;
+    background: var(--paper); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column;
+  }
+  #panel .handle { display: none; }
+  #panel .scroll { flex: 1; overflow-y: auto; padding: 22px 22px 16px; -webkit-overflow-scrolling: touch; }
+  #panel .close { display: none; }
+  .ov h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 4px; }
+  .ov .sub { color: var(--muted); margin: 0 0 18px; }
+  .stoplist { list-style: none; margin: 0; padding: 0; }
+  .stoplist li { margin: 0; }
+  .stoplist button {
+    width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
+    display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; padding: 10px 6px; border-radius: 10px;
+  }
+  .stoplist button:hover { background: #f3f1ec; }
+  .stoplist .n { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: flex;
+                 align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: #fff; }
+  .stoplist .nm { font-weight: 600; }
+  .stoplist .meta { color: var(--muted); font-size: 13px; }
+
+  .stop h2 { font-family: var(--serif); font-size: 28px; margin: 0 0 4px; line-height: 1.15; }
+  .stop .dates { color: var(--muted); margin: 0 0 4px; }
+  .stop .arrived { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
+  .stop .note { margin: 0 0 18px; line-height: 1.55; white-space: pre-wrap; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 13px;
+                 cursor: pointer; font-size: 13.5px; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tabs .count { opacity: .6; margin-left: 4px; font-size: 12px; }
+  .gcap { margin: 0 0 12px; color: #374151; font-style: italic; line-height: 1.5; white-space: pre-wrap; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grid button { border: 0; padding: 0; background: none; cursor: zoom-in; text-align: left; }
+  .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; background: #e7e5e0; }
+  .grid .tc { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.3;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .empty { color: var(--muted); font-style: italic; }
+  .stopnav { display: flex; justify-content: space-between; gap: 8px; padding: 12px 22px;
+             border-top: 1px solid var(--line); background: var(--paper); }
+  .stopnav button { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
+                    cursor: pointer; font-size: 14px; }
+  .stopnav button:disabled { opacity: .35; cursor: default; }
+  .stopnav .all { border: 0; background: none; text-decoration: underline; color: var(--muted); }
+  #stopsBtn { display: none; }
+
+  /* ---------- Full-screen photo view ---------- */
+  #lightbox { position: fixed; inset: 0; z-index: 2000; background: rgba(10,10,12,.96); color: #f3f4f6;
+              display: flex; flex-direction: column; user-select: none; }
+  #lightbox .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 14px; }
+  #lightbox .top .where { opacity: .8; }
+  #lightbox .x { background: none; border: 0; color: #fff; font-size: 28px; cursor: pointer; line-height: 1; padding: 4px 8px; }
+  #lightbox .stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; touch-action: pan-y; }
+  #lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity .15s; }
+  #lightbox .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.12);
+                   border: 0; color: #fff; width: 46px; height: 46px; border-radius: 50%; font-size: 24px; cursor: pointer; }
+  #lightbox .nav:hover { background: rgba(255,255,255,.25); }
+  #lightbox .prev { left: 14px; } #lightbox .next { right: 14px; }
+  #lightbox .caption { padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); text-align: center;
+                       max-width: 760px; margin: 0 auto; line-height: 1.5; min-height: 54px; white-space: pre-wrap; }
+
+  #msg { max-width: 560px; margin: 80px auto; padding: 0 20px; text-align: center; color: var(--muted); }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 760px) {
+    #map { right: 0; }
+    header.bar { max-width: calc(100% - 24px); right: 12px; }
+    #panel { left: 0; right: 0; top: auto; width: auto; height: 78vh; border-left: 0; z-index: 1100;
+             border-radius: 18px 18px 0 0; box-shadow: 0 -6px 30px rgba(0,0,0,.25);
+             transform: translateY(105%); transition: transform .28s ease; }
+    #panel.open { transform: translateY(0); }
+    #panel .handle { display: block; padding: 10px 0 4px; cursor: grab; touch-action: none; }
+    #panel .handle::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 3px; background: #d1d5db; margin: 0 auto; }
+    #panel .close { display: block; position: absolute; top: 8px; right: 12px; background: none; border: 0; font-size: 24px; cursor: pointer; }
+    #panel .scroll { padding-top: 6px; }
+    .stopnav { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+    #stopsBtn { display: block; position: absolute; z-index: 650; left: 50%; transform: translateX(-50%);
+                bottom: calc(20px + env(safe-area-inset-bottom)); background: var(--ink); color: #fff; border: 0;
+                border-radius: 999px; padding: 11px 20px; font-size: 15px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+    #lightbox .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<main id="home" hidden>
+  <h1 id="homeTitle">Photo albums</h1>
+  <p class="lead" id="homeLead">Trips and collections, on a map.</p>
+  <div class="cards" id="cards"></div>
+</main>
+
+<div id="collection" hidden>
+  <div id="map"></div>
+  <header class="bar">
+    <a class="home" href="./" title="All albums">←</a>
+    <div><h1 id="cTitle"></h1><p id="cSub"></p></div>
+  </header>
+  <button id="stopsBtn">☰ Stops</button>
+  <aside id="panel" aria-live="polite">
+    <div class="handle" id="handle"></div>
+    <button class="close" id="panelClose" aria-label="Close">✕</button>
+    <div class="scroll" id="panelBody"></div>
+    <nav class="stopnav" id="stopNav" hidden>
+      <button id="prevStop">‹ Previous stop</button>
+      <button class="all" id="allStops">All stops</button>
+      <button id="nextStop">Next stop ›</button>
+    </nav>
+  </aside>
+</div>
+
+<div id="lightbox" hidden>
+  <div class="top"><span class="where" id="lbWhere"></span><button class="x" id="lbClose" aria-label="Close">✕</button></div>
+  <div class="stage" id="lbStage">
+    <button class="nav prev" id="lbPrev" aria-label="Previous photo">‹</button>
+    <img id="lbImg" alt="">
+    <button class="nav next" id="lbNext" aria-label="Next photo">›</button>
+  </div>
+  <div class="caption" id="lbCap"></div>
+</div>
+
+<div id="msg" hidden></div>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/album.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = Album.escapeHtml;
+  const params = new URLSearchParams(location.search);
+  const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+
+  // ---------------- Home page ----------------
+  async function showHome() {
+    $('home').hidden = false;
+    let list;
+    try {
+      const site = await fetch('collections/site.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+      if (site.title) { $('homeTitle').textContent = site.title; document.title = site.title; }
+      if (site.subtitle) $('homeLead').textContent = site.subtitle;
+      list = await fetch('collections/index.json').then(r => r.json());
+    } catch (e) { return fail(e); }
+    $('cards').innerHTML = (list.collections || []).map(c => `
+      <a class="card" href="?c=${encodeURIComponent(c.id)}">
+        <div class="cover" style="${c.cover ? `background-image:url('collections/${encodeURI(c.id)}/${encodeURI(c.cover)}')` : ''}"></div>
+        <div class="body"><h2>${esc(c.title)}</h2><p>${esc(c.subtitle || '')}</p></div>
+      </a>`).join('') || '<p class="empty">No collections yet.</p>';
+  }
+
+  function fail(e) {
+    console.error(e);
+    $('home').hidden = true; $('collection').hidden = true;
+    const m = $('msg'); m.hidden = false;
+    m.innerHTML = location.protocol === 'file:'
+      ? 'This page can’t load albums when opened straight from your computer.<br>Open it from your website address, or use the editor’s map to check your work.'
+      : 'Sorry — this album couldn’t be loaded.';
+  }
+
+  // ---------------- Collection page ----------------
+  const cid = params.get('c');
+  if (!cid) { showHome(); return; }
+
+  const base = `collections/${encodeURIComponent(cid)}/`;
+  let album, map, drawn;
+  let stopIdx = -1, cat = null;        // currently open stop and category tab
+  let seq = [], seqPos = -1;           // lightbox photo sequence and position
+
+  fetch(base + 'album.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(a => { album = Album.normalise(a); start(); })
+    .catch(fail);
+
+  function start() {
+    $('collection').hidden = false;
+    document.title = album.title;
+    $('cTitle').textContent = album.title;
+    $('cSub').textContent = album.subtitle || '';
+
+    map = L.map('map', { zoomControl: false, worldCopyJump: true });
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    L.tileLayer(Album.OSM_TILES, { maxZoom: 19, attribution: Album.OSM_ATTRIBUTION }).addTo(map);
+    drawn = Album.drawAlbum(L, map, album, { onStopClick: i => openStop(i, true) });
+    Album.legendControl(L, album).addTo(map);
+    Album.fitAlbum(L, map, album, 50);
+
+    $('prevStop').onclick = () => openStop(stopIdx - 1, true);
+    $('nextStop').onclick = () => openStop(stopIdx + 1, true);
+    $('allStops').onclick = () => showOverview(true);
+    $('stopsBtn').onclick = () => { showOverview(false); openSheet(); };
+    $('panelClose').onclick = closeSheet;
+    setupSheetDrag();
+    setupLightbox();
+
+    window.addEventListener('popstate', applyUrl);
+    applyUrl();
+  }
+
+  function photoUrl(p) { return base + p.file; }
+  function thumbUrl(p) { return base + (p.thumb || p.file); }
+
+  // ---- Address bar ↔ what is shown ----
+  function setUrl(push) {
+    const q = new URLSearchParams({ c: cid });
+    const s = album.stops[stopIdx];
+    if (s) q.set('stop', s.id);
+    if (s && cat) q.set('cat', cat);
+    if (!$('lightbox').hidden && seq[seqPos]) q.set('photo', String(seqPos + 1));
+    const url = '?' + q.toString();
+    if (url === location.search) return;
+    if (push) history.pushState(null, '', url); else history.replaceState(history.state, '', url);
+  }
+
+  function applyUrl() {
+    const q = new URLSearchParams(location.search);
+    const i = album.stops.findIndex(s => s.id === q.get('stop'));
+    if (i < 0) { closeLightbox(false); showOverview(false); if (isPhone()) closeSheet(); return; }
+    openStop(i, false, q.get('cat'));
+    const n = parseInt(q.get('photo'), 10);
+    if (n > 0 && seq[n - 1]) openLightbox(n - 1, false); else closeLightbox(false);
+  }
+
+  // ---- Panel: overview of all stops ----
+  function showOverview(push) {
+    stopIdx = -1; cat = null;
+    drawn.setActive(-1);
+    $('stopNav').hidden = true;
+    const first = album.stops[0], last = album.stops[album.stops.length - 1];
+    const range = first ? Album.formatDates(first.from || first.to, last.to || last.from) : '';
+    $('panelBody').innerHTML = `
+      <div class="ov">
+        <h2>${esc(album.title)}</h2>
+        <p class="sub">${esc(album.subtitle || range)}</p>
+        <ol class="stoplist">${album.stops.map((s, i) => {
+          const n = s.groups.reduce((t, g) => t + g.photos.length, 0);
+          const mode = i > 0 ? (Album.MODES[s.arriveBy] || Album.MODES.other) : null;
+          return `<li><button data-i="${i}"><span class="n">${i + 1}</span><span>
+            <div class="nm">${esc(s.name)}</div>
+            <div class="meta">${esc([Album.formatDates(s.from, s.to), mode ? mode.icon + ' ' + mode.label : '', n ? `${n} photo${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · '))}</div>
+          </span></button></li>`; }).join('')}</ol>
+      </div>`;
+    $('panelBody').querySelectorAll('.stoplist button').forEach(b =>
+      b.onclick = () => openStop(+b.dataset.i, true));
+    $('panelBody').scrollTop = 0;
+    if (push !== undefined) setUrl(push);
+    if (push) Album.fitAlbum(L, map, album, 50);
+  }
+
+  // ---- Panel: one stop ----
+  function openStop(i, push, wantCat) {
+    if (i < 0 || i >= album.stops.length) return;
+    const s = album.stops[i];
+    const groups = Album.groupsWithPhotos(album, s);
+    const changed = i !== stopIdx;
+    stopIdx = i;
+    cat = groups.find(g => g.category === wantCat) ? wantCat : (groups[0] ? groups[0].category : null);
+    drawn.setActive(i);
+
+    let arrived = '';
+    if (i > 0) {
+      const m = Album.MODES[s.arriveBy] || Album.MODES.other;
+      arrived = `${m.icon} ${m.label} from ${esc(album.stops[i - 1].name)}`;
+    }
+    $('panelBody').innerHTML = `
+      <div class="stop">
+        <h2>${esc(s.name)}</h2>
+        <p class="dates">${esc(Album.formatDates(s.from, s.to))}</p>
+        ${arrived ? `<p class="arrived">${arrived}</p>` : ''}
+        ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
+        ${groups.length ? `<div class="tabs" role="tablist">${groups.map(g => `
+          <button role="tab" data-cat="${esc(g.category)}" aria-selected="${g.category === cat}">
+            ${esc(g.category)}<span class="count">${g.photos.length}</span></button>`).join('')}</div>
+          <div id="catBody"></div>` : '<p class="empty">No photos here yet.</p>'}
+      </div>`;
+    $('panelBody').querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+      cat = b.dataset.cat;
+      $('panelBody').querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+      renderCategory(); buildSeq(); setUrl(false);
+    });
+    renderCategory(); buildSeq();
+    $('stopNav').hidden = false;
+    $('prevStop').disabled = i === 0;
+    $('nextStop').disabled = i === album.stops.length - 1;
+    if (changed) $('panelBody').scrollTop = 0;
+    openSheet();
+    if (changed) {
+      const ll = [s.lat, s.lng];
+      if (isPhone()) {
+        // keep the pin visible above the bottom sheet
+        const z = Math.max(map.getZoom(), 7);
+        const pt = map.project(ll, z).add([0, window.innerHeight * 0.3]);
+        map.flyTo(map.unproject(pt, z), z, { duration: 0.6 });
+      } else map.flyTo(ll, Math.max(map.getZoom(), 8), { duration: 0.6 });
+    }
+    if (push) setUrl(true);
+  }
+
+  function renderCategory() {
+    const box = $('catBody'); if (!box) return;
+    const g = album.stops[stopIdx].groups.find(x => x.category === cat);
+    if (!g) { box.innerHTML = ''; return; }
+    box.innerHTML = `${g.caption ? `<p class="gcap">${esc(g.caption)}</p>` : ''}
+      <div class="grid">${g.photos.map((p, k) => `
+        <button data-k="${k}" title="${esc(p.caption)}">
+          <img loading="lazy" src="${esc(thumbUrl(p))}" alt="${esc(p.caption)}">
+          ${p.caption ? `<div class="tc">${esc(p.caption)}</div>` : ''}
+        </button>`).join('')}</div>`;
+    box.querySelectorAll('.grid button').forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      const pos = seq.findIndex(x => x.cat === cat && x.k === k);
+      openLightbox(pos, true);
+    });
+  }
+
+  // All photos at this stop, category by category, so swiping continues into the next category.
+  function buildSeq() {
+    seq = [];
+    if (stopIdx < 0) return;
+    Album.groupsWithPhotos(album, album.stops[stopIdx]).forEach(g =>
+      g.photos.forEach((p, k) => seq.push({ cat: g.category, k, p, total: g.photos.length })));
+  }
+
+  // ---- Bottom sheet on phones ----
+  function openSheet() { $('panel').classList.add('open'); }
+  function closeSheet() { $('panel').classList.remove('open'); }
+  function setupSheetDrag() {
+    const h = $('handle'), panel = $('panel');
+    let y0 = null;
+    h.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; panel.style.transition = 'none'; }, { passive: true });
+    h.addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      const dy = Math.max(0, e.touches[0].clientY - y0);
+      panel.style.transform = `translateY(${dy}px)`;
+    }, { passive: true });
+    h.addEventListener('touchend', e => {
+      const dy = e.changedTouches[0].clientY - y0; y0 = null;
+      panel.style.transition = ''; panel.style.transform = '';
+      if (dy > 90) closeSheet();
+    });
+  }
+
+  // ---- Full-screen photo view ----
+  function setupLightbox() {
+    $('lbClose').onclick = () => history.state && history.state.lb ? history.back() : closeLightbox(true);
+    $('lbPrev').onclick = () => step(-1);
+    $('lbNext').onclick = () => step(1);
+    document.addEventListener('keydown', e => {
+      if ($('lightbox').hidden) return;
+      if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'Escape') $('lbClose').click();
+    });
+    let x0 = null, y0 = null;
+    const st = $('lbStage');
+    st.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    st.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) $('lbClose').click();
+    });
+  }
+
+  function openLightbox(pos, push) {
+    if (!seq[pos]) return;
+    seqPos = pos;
+    const lb = $('lightbox'), wasHidden = lb.hidden;
+    lb.hidden = false; document.body.style.overflow = 'hidden';
+    showPhoto();
+    if (push) {
+      const q = new URLSearchParams({ c: cid, stop: album.stops[stopIdx].id, cat: seq[pos].cat, photo: String(pos + 1) });
+      history[wasHidden ? 'pushState' : 'replaceState']({ lb: true }, '', '?' + q.toString());
+    }
+  }
+
+  function showPhoto() {
+    const it = seq[seqPos], img = $('lbImg');
+    img.style.opacity = 0;
+    img.onload = () => img.style.opacity = 1;
+    img.src = photoUrl(it.p);
+    img.alt = it.p.caption || '';
+    $('lbCap').textContent = it.p.caption || '';
+    $('lbWhere').textContent = `${album.stops[stopIdx].name} · ${it.cat} · ${it.k + 1} / ${it.total}`;
+    $('lbPrev').style.visibility = seqPos > 0 ? 'visible' : 'hidden';
+    $('lbNext').style.visibility = seqPos < seq.length - 1 ? 'visible' : 'hidden';
+    // Preload neighbours so swiping feels instant.
+    [seqPos - 1, seqPos + 1].forEach(j => { if (seq[j]) new Image().src = photoUrl(seq[j].p); });
+    // Keep the category tab underneath in step with the photo.
+    if (it.cat !== cat) {
+      cat = it.cat;
+      $('panelBody').querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.cat === cat));
+      renderCategory();
+    }
+  }
+
+  function step(d) {
+    const n = seqPos + d;
+    if (!seq[n]) return;
+    seqPos = n; showPhoto(); setUrl(false);
+  }
+
+  function closeLightbox(updateUrl) {
+    const lb = $('lightbox');
+    if (lb.hidden) return;
+    lb.hidden = true; document.body.style.overflow = '';
+    $('lbImg').removeAttribute('src');
+    if (updateUrl) setUrl(false);
+  }
+})();
+</script>
+</body>
+</html>
