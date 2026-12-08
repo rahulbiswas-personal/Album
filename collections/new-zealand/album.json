@@ -130,8 +130,119 @@
       "from": "2026-11-15",
       "to": "2026-11-15",
       "arriveBy": "drive",
-      "note": "Afternoon tour on the way to Rotorua.",
-      "groups": [],
+      "note": "A guided tour of the set of the Lord of the Rings and the Hobbit movies. ",
+      "groups": [
+        {
+          "category": "Others",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/hobbiton-mxe3odda2rr.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3odda2rr.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9786.jpeg|8816238"
+            },
+            {
+              "file": "photos/hobbiton-mxe3odi2bbh.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3odi2bbh.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9790.jpeg|7096428"
+            },
+            {
+              "file": "photos/hobbiton-mxe3odmmp96.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3odmmp96.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9802.jpeg|7043813"
+            },
+            {
+              "file": "photos/hobbiton-mxe3odrhb00.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3odrhb00.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9812.jpeg|7633771"
+            },
+            {
+              "file": "photos/hobbiton-mxe3odux4dl.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3odux4dl.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9817.jpeg|2622428"
+            },
+            {
+              "file": "photos/hobbiton-mxe3odye4yb.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3odye4yb.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 745,
+              "orig": "IMG_9819.jpeg|8071023"
+            },
+            {
+              "file": "photos/hobbiton-mxe3oe2c331.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3oe2c331.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9838.jpeg|3278992"
+            },
+            {
+              "file": "photos/hobbiton-mxe3oe5ym6h.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3oe5ym6h.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9836.jpeg|3063509"
+            },
+            {
+              "file": "photos/hobbiton-mxe3oe8t356.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3oe8t356.jpg",
+              "caption": "",
+              "w": 923,
+              "h": 2000,
+              "orig": "IMG_9845.jpeg|3608914"
+            },
+            {
+              "file": "photos/hobbiton-mxe3oec5qe3.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3oec5qe3.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9850.jpeg|2666056"
+            },
+            {
+              "file": "photos/hobbiton-mxe3oegrts3.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3oegrts3.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_7948.jpeg|6072831"
+            },
+            {
+              "file": "photos/hobbiton-mxe3oej405g.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3oej405g.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8024.jpeg|1989236"
+            },
+            {
+              "file": "photos/hobbiton-mxe3oellyg8.jpg",
+              "thumb": "photos/thumbs/hobbiton-mxe3oellyg8.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_7969.jpeg|2051869"
+            }
+          ]
+        }
+      ],
       "route": [
         [
           -36.84842,
