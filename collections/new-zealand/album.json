@@ -383,8 +383,175 @@
       "from": "2026-11-15",
       "to": "2026-11-17",
       "arriveBy": "drive",
-      "note": "",
-      "groups": [],
+      "note": "A hub for geothermal activities!",
+      "groups": [
+        {
+          "category": "Others",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/rotorua-mxejec6u9kr.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejec6u9kr.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 2000,
+              "h": 935,
+              "orig": "IMG_8065.jpeg|1666643"
+            },
+            {
+              "file": "photos/rotorua-mxejec9m8jv.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejec9m8jv.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8062.jpeg|2831500"
+            },
+            {
+              "file": "photos/rotorua-mxejecdkl95.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejecdkl95.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0047.jpeg|3583906"
+            },
+            {
+              "file": "photos/rotorua-mxejechbktt.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejechbktt.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0030.jpeg|2699718"
+            },
+            {
+              "file": "photos/rotorua-mxejecmirut.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejecmirut.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0014.jpeg|10276044"
+            },
+            {
+              "file": "photos/rotorua-mxejecqbjow.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejecqbjow.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0005.jpeg|3615512"
+            },
+            {
+              "file": "photos/rotorua-mxeject1nbj.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeject1nbj.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 2000,
+              "h": 922,
+              "orig": "IMG_9998.jpeg|1789684"
+            },
+            {
+              "file": "photos/rotorua-mxejecwt7jb.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejecwt7jb.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9983.jpeg|3154345"
+            },
+            {
+              "file": "photos/rotorua-mxejed0z2vl.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejed0z2vl.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9981.jpeg|5215175"
+            },
+            {
+              "file": "photos/rotorua-mxejp91k5gd.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejp91k5gd.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8036.jpeg|1580367"
+            },
+            {
+              "file": "photos/rotorua-mxejp96usux.jpg",
+              "thumb": "photos/thumbs/rotorua-mxejp96usux.jpg",
+              "caption": "Waimangu volcanic valley",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9972.jpeg|8052330"
+            },
+            {
+              "file": "photos/rotorua-mxeongm3lbb.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeongm3lbb.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9963.jpeg|5289433"
+            },
+            {
+              "file": "photos/rotorua-mxeongqb8fi.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeongqb8fi.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9949.jpeg|2504290"
+            },
+            {
+              "file": "photos/rotorua-mxeongv0pfs.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeongv0pfs.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9943.jpeg|7908689"
+            },
+            {
+              "file": "photos/rotorua-mxeonh1a54o.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeonh1a54o.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9942.jpeg|7895400"
+            },
+            {
+              "file": "photos/rotorua-mxeonh7nak8.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeonh7nak8.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9934.jpeg|9210179"
+            },
+            {
+              "file": "photos/rotorua-mxeonhci0p1.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeonhci0p1.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 2000,
+              "h": 899,
+              "orig": "IMG_9923.jpeg|8198734"
+            },
+            {
+              "file": "photos/rotorua-mxeonhgl0pu.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeonhgl0pu.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9921.jpeg|3174682"
+            },
+            {
+              "file": "photos/rotorua-mxeonhl3bqa.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeonhl3bqa.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9905.jpeg|3915339"
+            },
+            {
+              "file": "photos/rotorua-mxeonhq89pr.jpg",
+              "thumb": "photos/thumbs/rotorua-mxeonhq89pr.jpg",
+              "caption": "Wai-O-Tapu Thermal Wonderland",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9903.jpeg|6720239"
+            }
+          ]
+        }
+      ],
       "route": [
         [
           -37.87237,
