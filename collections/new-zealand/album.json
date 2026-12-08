@@ -20,8 +20,107 @@
       "from": "2026-11-12",
       "to": "2026-11-15",
       "arriveBy": "",
-      "note": "",
-      "groups": []
+      "note": "Auckland has 1/3 of the NZ population but It’s not the capital of New Zealand, Wellington is. \nWe stayed close to the Central Business District and all of the good hikes, coffee shops, restaurants and museums were walking distance. ",
+      "groups": [
+        {
+          "category": "Running",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/auckland-mxe38iv3if0.jpg",
+              "thumb": "photos/thumbs/auckland-mxe38iv3if0.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9770.jpeg|1821255"
+            },
+            {
+              "file": "photos/auckland-mxe38iz40ya.jpg",
+              "thumb": "photos/thumbs/auckland-mxe38iz40ya.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9775.jpeg|2806424"
+            },
+            {
+              "file": "photos/auckland-mxe38j2tqbq.jpg",
+              "thumb": "photos/thumbs/auckland-mxe38j2tqbq.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9777.jpeg|2305199"
+            }
+          ]
+        },
+        {
+          "category": "Hiking",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/auckland-mxe3a4cojel.jpg",
+              "thumb": "photos/thumbs/auckland-mxe3a4cojel.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 631,
+              "orig": "IMG_9748.jpeg|10271716"
+            },
+            {
+              "file": "photos/auckland-mxe3a4gez71.jpg",
+              "thumb": "photos/thumbs/auckland-mxe3a4gez71.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9743.jpeg|3325388"
+            },
+            {
+              "file": "photos/auckland-mxe3a4k4mvr.jpg",
+              "thumb": "photos/thumbs/auckland-mxe3a4k4mvr.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9740.jpeg|2927581"
+            }
+          ]
+        },
+        {
+          "category": "Food",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/auckland-mxe3bbo2l1i.jpg",
+              "thumb": "photos/thumbs/auckland-mxe3bbo2l1i.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9723.jpeg|2840302"
+            },
+            {
+              "file": "photos/auckland-mxe3bbshtsl.jpg",
+              "thumb": "photos/thumbs/auckland-mxe3bbshtsl.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_9724.jpeg|3851502"
+            },
+            {
+              "file": "photos/auckland-mxe3ck03b5o.jpg",
+              "thumb": "photos/thumbs/auckland-mxe3ck03b5o.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9730.jpeg|2770852"
+            },
+            {
+              "file": "photos/auckland-mxe3ck3z6x4.jpg",
+              "thumb": "photos/thumbs/auckland-mxe3ck3z6x4.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9733.jpeg|3143411"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "hobbiton",
