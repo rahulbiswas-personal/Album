@@ -634,6 +634,52 @@
               "orig": "IMG_0069.jpeg|10855639"
             }
           ]
+        },
+        {
+          "category": "Food",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/rotorua-mxg2zpsixax.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2zpsixax.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8084.jpeg|2660342"
+            },
+            {
+              "file": "photos/rotorua-mxg2zpurvc3.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2zpurvc3.jpg",
+              "caption": "",
+              "w": 924,
+              "h": 2000,
+              "orig": "IMG_8096.jpeg|1464672"
+            },
+            {
+              "file": "photos/rotorua-mxg2zpx4en1.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2zpx4en1.jpg",
+              "caption": "",
+              "w": 924,
+              "h": 2000,
+              "orig": "IMG_8029.jpeg|1802469"
+            },
+            {
+              "file": "photos/rotorua-mxg2zq0rum1.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2zq0rum1.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1488,
+              "orig": "IMG_0154.jpeg|1828533"
+            },
+            {
+              "file": "photos/rotorua-mxg2zq4pugo.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2zq4pugo.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0237.jpeg|4640846"
+            }
+          ]
         }
       ],
       "route": [
