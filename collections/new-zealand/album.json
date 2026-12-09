@@ -866,8 +866,117 @@
       "from": "2026-11-17",
       "to": "2026-11-20",
       "arriveBy": "drive",
-      "note": "Tongariro Alpine Crossing on 18 Nov.",
-      "groups": [],
+      "note": "Nov 18th was a wash because of rain. Tongariro Alpine Crossing on 19 Nov — 12.6 miles with 2,798 ft of elevation gain. Cold, windy & cloudy conditions, but it didn’t rain. Exposed ridges and slippery scree after the saddle.  ",
+      "groups": [
+        {
+          "category": "Hiking",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/turangi-mxgauxjm3dj.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauxjm3dj.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0161.jpeg|1564747"
+            },
+            {
+              "file": "photos/turangi-mxgauxnkjot.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauxnkjot.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0168.jpeg|4489123"
+            },
+            {
+              "file": "photos/turangi-mxgauxra4xa.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauxra4xa.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0184.jpeg|2549703"
+            },
+            {
+              "file": "photos/turangi-mxgauxus4j2.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauxus4j2.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0190.jpeg|2745084"
+            },
+            {
+              "file": "photos/turangi-mxgauxyianj.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauxyianj.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0195.jpeg|5051331"
+            },
+            {
+              "file": "photos/turangi-mxgauy1hgde.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauy1hgde.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0197.jpeg|2104783"
+            },
+            {
+              "file": "photos/turangi-mxgauy55hn1.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauy55hn1.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0201.jpeg|5502759"
+            },
+            {
+              "file": "photos/turangi-mxgauy8mb41.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauy8mb41.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0211.jpeg|3189430"
+            },
+            {
+              "file": "photos/turangi-mxgauybuu3y.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauybuu3y.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0218.jpeg|1958928"
+            },
+            {
+              "file": "photos/turangi-mxgauyfddke.jpg",
+              "thumb": "photos/thumbs/turangi-mxgauyfddke.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0225.jpeg|2471172"
+            }
+          ]
+        },
+        {
+          "category": "Food",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/turangi-mxgaxk30za1.jpg",
+              "thumb": "photos/thumbs/turangi-mxgaxk30za1.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0237.jpeg|4640846"
+            },
+            {
+              "file": "photos/turangi-mxgaxk6z0na.jpg",
+              "thumb": "photos/thumbs/turangi-mxgaxk6z0na.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0155.jpeg|3190400"
+            }
+          ]
+        }
+      ],
       "route": [
         [
           -38.13687,
