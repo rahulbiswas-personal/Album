@@ -658,7 +658,7 @@
             {
               "file": "photos/rotorua-mxg2zpx4en1.jpg",
               "thumb": "photos/thumbs/rotorua-mxg2zpx4en1.jpg",
-              "caption": "",
+              "caption": "Coffee with banana nut bread",
               "w": 924,
               "h": 2000,
               "orig": "IMG_8029.jpeg|1802469"
@@ -678,6 +678,14 @@
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0061.jpeg|5535347"
+            },
+            {
+              "file": "photos/rotorua-mxga5r09f85.jpg",
+              "thumb": "photos/thumbs/rotorua-mxga5r09f85.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_9889.jpeg|2295780"
             }
           ]
         }
