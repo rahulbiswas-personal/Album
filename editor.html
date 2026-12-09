@@ -181,12 +181,15 @@
   <label class="f">Home page subtitle</label><input type="text" id="sSub" placeholder="Trips and collections, on a map.">
   <label class="f">Website address</label><input type="url" id="sUrl" autocapitalize="off" placeholder="https://yourname.github.io/albums/">
   <p class="hint">Needed for WhatsApp and email link previews. Use the address GitHub Pages gives you, ending with “/”.</p>
+  <label class="f">YouTube client ID (for uploading videos)</label><input type="text" id="sYt" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="1234…apps.googleusercontent.com">
+  <p class="hint">Created once in Google Cloud. See “Videos” in the guide. Leave empty if you don’t upload videos.</p>
   <div class="actions"><button class="btn" id="sCancel">Cancel</button><button class="btn primary" id="sOk">Apply</button></div>
 </dialog>
 
 <div id="toast" hidden></div>
 <div id="busy" hidden><div id="busyText">Working…</div></div>
 <input type="file" id="photoPick" accept="image/*" multiple hidden>
+<input type="file" id="videoPick" accept="video/*" multiple hidden>
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/album.js"></script>
@@ -210,7 +213,8 @@
     const api = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
     const headers = { 'Authorization': `Bearer ${cfg.token}`, 'X-GitHub-Api-Version': '2022-11-28' };
     async function gh(path, opts = {}) {
-      const r = await fetch(api + path, Object.assign({}, opts, { headers: Object.assign({}, headers, opts.headers || {}) }));
+      // cache: 'no-store' — GitHub lets browsers reuse answers for 60 seconds, which made the editor read out-of-date information.
+      const r = await fetch(api + path, Object.assign({ cache: 'no-store' }, opts, { headers: Object.assign({}, headers, opts.headers || {}) }));
       if (!r.ok) {
         let msg = ''; try { msg = (await r.json()).message; } catch (e) {}
         const err = new Error(friendly(r.status, msg)); err.status = r.status; throw err;
@@ -224,6 +228,7 @@
       if (status === 409 || status === 422) return 'GitHub rejected the save' + (msg ? `: ${msg}` : '') + '. Please try again.';
       return `GitHub error ${status}${msg ? ': ' + msg : ''}`;
     }
+    const uploaded = new WeakMap();   // photo -> its id on GitHub, so a retry doesn't upload it again
     const contents = p => `/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(cfg.branch)}`;
     function blobToBase64(blob) {
       return new Promise((res, rej) => {
@@ -255,15 +260,22 @@
         const ref = await (await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`)).json();
         const head = ref.object.sha;
         const baseTree = (await (await gh(`/git/commits/${head}`)).json()).tree.sha;
-        const tree = [];
+        const tree = [], versions = new Map();
+        const photos = [...writes.values()].filter(d => typeof d !== 'string').length;
         let n = 0;
         for (const [path, data] of writes) {
-          progress && progress(`Uploading ${++n} of ${writes.size}…`);
-          const body = typeof data === 'string'
-            ? { content: data, encoding: 'utf-8' }
-            : { content: await blobToBase64(data), encoding: 'base64' };
-          const blob = await (await gh('/git/blobs', { method: 'POST', body: JSON.stringify(body) })).json();
-          tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+          let sha;
+          if (typeof data === 'string') {
+            sha = (await (await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: data, encoding: 'utf-8' }) })).json()).sha;
+          } else {
+            progress && progress(`Uploading photo ${++n} of ${photos}…`);
+            // A photo already uploaded in an earlier, unfinished save is not sent again.
+            sha = uploaded.get(data) || (await (await gh('/git/blobs', { method: 'POST',
+              body: JSON.stringify({ content: await blobToBase64(data), encoding: 'base64' }) })).json()).sha;
+            uploaded.set(data, sha);
+          }
+          tree.push({ path, mode: '100644', type: 'blob', sha });
+          versions.set(path, sha);
         }
         for (const path of deletes) tree.push({ path, mode: '100644', type: 'blob', sha: null });
         progress && progress('Saving to GitHub…');
@@ -271,6 +283,7 @@
         const commit = (await (await gh('/git/commits', { method: 'POST',
           body: JSON.stringify({ message, tree: newTree, parents: [head] }) })).json()).sha;
         await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, { method: 'PATCH', body: JSON.stringify({ sha: commit }) });
+        return versions;   // the new version id of each saved file
       }
     };
   }
@@ -536,7 +549,7 @@
   };
 
   $('siteSettings').onclick = () => {
-    $('sTitle').value = site.title || ''; $('sSub').value = site.subtitle || ''; $('sUrl').value = site.baseUrl || '';
+    $('sTitle').value = site.title || ''; $('sSub').value = site.subtitle || ''; $('sUrl').value = site.baseUrl || ''; $('sYt').value = site.youtubeClientId || '';
     $('dlgSite').showModal();
   };
   $('sCancel').onclick = e => { e.preventDefault(); $('dlgSite').close(); };
@@ -544,7 +557,7 @@
     e.preventDefault();
     let u = $('sUrl').value.trim();
     if (u && !u.endsWith('/')) u += '/';
-    site = { title: $('sTitle').value.trim(), subtitle: $('sSub').value.trim(), baseUrl: u };
+    site = { title: $('sTitle').value.trim(), subtitle: $('sSub').value.trim(), baseUrl: u, youtubeClientId: $('sYt').value.trim() };
     siteDirty = true;
     $('dlgSite').close(); updateStatus();
     toast('Press Save to keep the site settings.');
@@ -690,13 +703,119 @@
 
   function deletePhoto(g, k) {
     const p = g.photos[k];
-    [p.file, p.thumb].filter(Boolean).forEach(path => {
+    if (!p.video) [p.file, p.thumb].filter(Boolean).forEach(path => {
       if (pending.has(path)) pending.delete(path); else toDelete.add(path);
       if (urlCache.has(path)) { URL.revokeObjectURL(urlCache.get(path)); urlCache.delete(path); }
     });
     g.photos.splice(k, 1);
     if (album.cover === p.file) album.cover = '';
     markDirty();
+  }
+
+  // ---------------- YouTube videos ----------------
+  // Videos go to your YouTube channel as "Unlisted" (only people with the link can watch).
+  // The album stores only the video's YouTube id, so videos use none of the website's space.
+  function youtubeId(url) {
+    const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/.exec(url) ||
+              /^([A-Za-z0-9_-]{11})$/.exec(url.trim());
+    return m ? m[1] : null;
+  }
+  function addVideoItem(stop, category, id, orig) {
+    let g = stop.groups.find(x => x.category === category);
+    if (!g) { g = { category, caption: '', photos: [] }; stop.groups.push(g); }
+    g.photos.push({ video: 'youtube', id, thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, caption: '', orig: orig || '' });
+  }
+
+  const yt = (() => {
+    let token = null, expires = 0, client = null, onError = null;
+    function load() {
+      return new Promise((res, rej) => {
+        if (window.google && google.accounts && google.accounts.oauth2) return res();
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client'; sc.onload = res; sc.onerror = () => rej(new Error('Couldn’t load Google sign-in.'));
+        document.head.appendChild(sc);
+      });
+    }
+    // Load Google's sign-in code early, so the sign-in window can open straight from a tap.
+    const ready = () => site.youtubeClientId ? load().then(() => {
+      if (!client) client = google.accounts.oauth2.initTokenClient({
+        client_id: site.youtubeClientId,
+        scope: 'https://www.googleapis.com/auth/youtube.upload',
+        callback: () => {},
+        error_callback: e => onError && onError(e)
+      });
+    }) : Promise.resolve();
+    return {
+      ready,
+      valid: () => token && Date.now() < expires - 60000,
+      token: () => token,
+      signIn(done) {
+        if (!client) { ready().then(() => toast('Tap “Add videos” again.')).catch(e => toast(e.message, true)); return; }
+        client.callback = r => {
+          if (r && r.access_token) { token = r.access_token; expires = Date.now() + (r.expires_in || 3600) * 1000; done(true); }
+          else done(false);
+        };
+        onError = () => done(false);
+        client.requestAccessToken({ prompt: '' });
+      }
+    };
+  })();
+  setInterval(() => { if (site.youtubeClientId) yt.ready().catch(() => {}); }, 3000);
+
+  function ytError(status, body) {
+    let reason = ''; try { reason = JSON.parse(body).error.errors[0].reason; } catch (e) {}
+    if (status === 401) return 'YouTube sign-in expired. Tap “Add videos” to sign in again.';
+    if (reason === 'youtubeSignupRequired') return 'This Google account has no YouTube channel yet. Create one on youtube.com first.';
+    if (reason === 'quotaExceeded' || reason === 'uploadLimitExceeded') return 'YouTube’s daily upload limit was reached. Try again tomorrow.';
+    if (status === 403) return 'YouTube refused the upload' + (reason ? ` (${reason})` : '') + '. Check the YouTube Data API is turned on in Google Cloud.';
+    return `YouTube error ${status}` + (reason ? ` (${reason})` : '');
+  }
+
+  async function uploadVideo(file, title, onProgress) {
+    const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${yt.token()}`, 'Content-Type': 'application/json; charset=UTF-8',
+                 'X-Upload-Content-Type': file.type || 'video/*', 'X-Upload-Content-Length': String(file.size) },
+      body: JSON.stringify({ snippet: { title: title.slice(0, 100), description: 'Uploaded from my photo album.' },
+                             status: { privacyStatus: 'unlisted', selfDeclaredMadeForKids: false, embeddable: true } })
+    });
+    if (!init.ok) throw new Error(ytError(init.status, await init.text()));
+    const where = init.headers.get('Location');
+    if (!where) throw new Error('YouTube didn’t start the upload. Please try again.');
+    return new Promise((res, rej) => {
+      const x = new XMLHttpRequest();
+      x.open('PUT', where);
+      x.setRequestHeader('Content-Type', file.type || 'video/*');
+      x.upload.onprogress = e => e.lengthComputable && onProgress(Math.round(e.loaded / e.total * 100));
+      x.onload = () => {
+        if (x.status >= 200 && x.status < 300) { try { return res(JSON.parse(x.responseText).id); } catch (e) {} }
+        rej(new Error(ytError(x.status, x.responseText)));
+      };
+      x.onerror = () => rej(new Error('The connection dropped during the upload. Please try again.'));
+      x.send(file);
+    });
+  }
+
+  async function addVideos(files, stop, category) {
+    files = [...files].filter(f => f.type.startsWith('video/') || /\.(mov|mp4|m4v)$/i.test(f.name));
+    if (!files.length) return;
+    if (!yt.valid()) { toast('YouTube sign-in expired. Tap “Add videos” to sign in again.', true, 6000); return; }
+    const known = new Set();
+    album.stops.forEach(s => s.groups.forEach(x => x.photos.forEach(p => p.orig && known.add(p.orig))));
+    let done = 0; const failed = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i], key = `${f.name}|${f.size}`;
+      if (known.has(key)) continue;
+      try {
+        const id = await uploadVideo(f, `${album.title} – ${stop.name}`,
+          pc => busy(`Uploading video ${i + 1} of ${files.length} to YouTube… ${pc}%`));
+        addVideoItem(stop, category, id, key); known.add(key); done++;
+        markDirty();
+      } catch (e) { console.error(e); failed.push(e.message); }
+    }
+    busy(null); render();
+    if (done) toast(`Uploaded ${done} video${done === 1 ? '' : 's'} to YouTube as Unlisted. Tap Save to add ${done === 1 ? 'it' : 'them'} to the album. YouTube may take a few minutes to process ${done === 1 ? 'it' : 'them'}.`, false, 9000);
+    if (failed.length) setTimeout(() => toast(failed[0], true, 10000), done ? 9200 : 0);
   }
 
   // ---------------- Side panel ----------------
@@ -805,6 +924,8 @@
         <h3>Photos</h3>
         <div class="row"><select id="pCat">${album.categories.map(c => `<option>${esc(c)}</option>`).join('')}</select>
           <button class="btn fixed" id="pAdd">＋ Add photos</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn" id="vAdd">▶ Add videos (to YouTube)</button>
+          <button class="btn fixed" id="vLink">＋ YouTube link</button></div>
         <div class="drop" id="drop">On a computer you can also drag photos here. They go into the category above.</div>
         <div id="groups"></div>
       </div>
@@ -843,6 +964,21 @@
     };
 
     $('pAdd').onclick = () => $('photoPick').click();
+    $('vAdd').onclick = () => {
+      if (!site.youtubeClientId) { toast('First add your YouTube client ID under Site. See “Videos” in the guide.', true, 7000); return; }
+      if (yt.valid()) { $('videoPick').click(); return; }
+      // Google's sign-in window must open straight from a tap, so signing in and choosing videos are two taps.
+      yt.signIn(ok => toast(ok ? 'Signed in to YouTube. Tap “Add videos” again to choose videos.' : 'YouTube sign-in didn’t finish.', !ok, 6000));
+    };
+    $('videoPick').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addVideos(f, s, $('pCat').value); };
+    $('vLink').onclick = () => {
+      const url = prompt('Paste a YouTube link (for example https://youtu.be/…):');
+      if (!url) return;
+      const id = youtubeId(url);
+      if (!id) { toast('That doesn’t look like a YouTube link.', true); return; }
+      addVideoItem(s, $('pCat').value, id, '');
+      markDirty(); render(); toast('Video added. Tap Save to keep it.');
+    };
     $('photoPick').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addPhotos(f, s, $('pCat').value); };
     const drop = $('drop');
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
@@ -863,7 +999,8 @@
         <textarea data-gcap="${gi}" placeholder="Caption for ${esc(g.category)} at this stop (optional)">${esc(g.caption)}</textarea>
         <div class="photos">${g.photos.map((p, k) => `
           <div class="ph">
-            <div data-img="${esc(p.thumb || p.file)}"><div class="ph-missing">Loading…</div></div>
+            ${p.video ? `<div style="position:relative"><img class="thumb" src="${esc(p.thumb)}" alt=""><span style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 6px;border-radius:5px">▶ YouTube</span></div>`
+              : `<div data-img="${esc(p.thumb || p.file)}"><div class="ph-missing">Loading…</div></div>`}
             <div>
               <textarea data-pcap="${gi}:${k}" placeholder="Photo caption (optional)">${esc(p.caption)}</textarea>
               <div class="tools">
@@ -871,7 +1008,7 @@
                 <button class="btn small" data-mv="${gi}:${k}:1" ${k === g.photos.length - 1 ? 'disabled' : ''} title="Move later">▶</button>
                 <select data-mc="${gi}:${k}" title="Move to another category">
                   ${album.categories.map(c => `<option ${c === g.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-                ${album.cover === p.file ? '<span class="cover">★ Cover</span>' : `<button class="btn small" data-cover="${gi}:${k}">☆ Set as cover</button>`}
+                ${p.video ? '' : album.cover === p.file ? '<span class="cover">★ Cover</span>' : `<button class="btn small" data-cover="${gi}:${k}">☆ Set as cover</button>`}
                 <button class="btn small danger" data-del="${gi}:${k}" title="Delete photo">🗑</button>
               </div>
             </div>
@@ -895,7 +1032,8 @@
       const [gi, k] = gp(b.dataset.cover); album.cover = s.groups[gi].photos[k].file; markDirty(); renderGroups(s);
       toast('Cover photo set. It shows on the home page and in link previews.'); });
     box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-      if (!confirm('Delete this photo from the album?')) return;
+      const [g0, k0] = gp(b.dataset.del);
+      if (!confirm(s.groups[g0].photos[k0].video ? 'Remove this video from the album? It stays on your YouTube channel.' : 'Delete this photo from the album?')) return;
       const [gi, k] = gp(b.dataset.del); deletePhoto(s.groups[gi], k); renderGroups(s); });
     box.querySelectorAll('[data-img]').forEach(async el => {
       const u = await photoSrc(el.dataset.img);
@@ -970,11 +1108,14 @@ ${img ? `<meta property="og:image" content="${esc(img)}">\n<meta name="twitter:c
     }
     busy('Saving…');
     try {
-      await store.commit({ writes, deletes, progress: busy,
+      const versions = await store.commit({ writes, deletes, progress: busy,
         message: `Update ${album && dirty ? album.title : 'site settings'}` + (photoCount ? ` (${photoCount / 2} new photo${photoCount === 2 ? '' : 's'})` : '') });
       pending.clear(); toDelete.clear();
       dirty = siteDirty = false;
-      if (album) albumVersion = await store.version(`collections/${collId}/album.json`);
+      if (album) {
+        const p = `collections/${collId}/album.json`;
+        albumVersion = (versions && versions.get(p)) || await store.version(p);
+      }
       fillCollSelect();
       toast(store.kind === 'github' ? 'Saved to GitHub. The website updates within a few minutes.'
                  : 'Saved in the folder. Upload the changed files to GitHub to update the website.', false, 7000);

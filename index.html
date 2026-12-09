@@ -81,6 +81,10 @@
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .grid button { border: 0; padding: 0; background: none; cursor: zoom-in; text-align: left; }
   .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; background: #e7e5e0; }
+  .grid .tw { position: relative; display: block; }
+  .grid .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  #lightbox iframe { width: min(100%, calc((100vh - 160px) * 16 / 9)); aspect-ratio: 16 / 9; border: 0; background: #000; }
+  #lightbox.vid .nav { display: block !important; z-index: 2; }
   .grid .tc { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.3;
               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .empty { color: var(--muted); font-style: italic; }
@@ -93,13 +97,14 @@
   #stopsBtn { display: none; }
 
   /* ---------- Full-screen photo view ---------- */
-  #lightbox { position: fixed; inset: 0; z-index: 2000; background: rgba(10,10,12,.96); color: #f3f4f6;
+  #lightbox { position: fixed; inset: 0; z-index: 2000; background: #0a0a0c; color: #f3f4f6;
               display: flex; flex-direction: column; user-select: none; }
   #lightbox .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 14px; }
   #lightbox .top .where { opacity: .8; }
   #lightbox .x { background: none; border: 0; color: #fff; font-size: 28px; cursor: pointer; line-height: 1; padding: 4px 8px; }
   #lightbox .stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; touch-action: pan-y; }
-  #lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity .15s; }
+  #lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #lightbox .loading { position: absolute; color: #9ca3af; font-size: 14px; }
   #lightbox .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.12);
                    border: 0; color: #fff; width: 46px; height: 46px; border-radius: 50%; font-size: 24px; cursor: pointer; }
   #lightbox .nav:hover { background: rgba(255,255,255,.25); }
@@ -243,7 +248,7 @@
   }
 
   function photoUrl(p) { return base + p.file; }
-  function thumbUrl(p) { return base + (p.thumb || p.file); }
+  function thumbUrl(p) { return p.video ? p.thumb : base + (p.thumb || p.file); }
 
   // ---- Address bar ↔ what is shown ----
   function setUrl(push) {
@@ -348,7 +353,7 @@
     box.innerHTML = `${g.caption ? `<p class="gcap">${esc(g.caption)}</p>` : ''}
       <div class="grid">${g.photos.map((p, k) => `
         <button data-k="${k}" title="${esc(p.caption)}">
-          <img loading="lazy" src="${esc(thumbUrl(p))}" alt="${esc(p.caption)}">
+          <span class="tw"><img loading="lazy" src="${esc(thumbUrl(p))}" alt="${esc(p.caption)}">${p.video ? '<span class="play">▶</span>' : ''}</span>
           ${p.caption ? `<div class="tc">${esc(p.caption)}</div>` : ''}
         </button>`).join('')}</div>`;
     box.querySelectorAll('.grid button').forEach(b => b.onclick = () => {
@@ -420,17 +425,34 @@
   }
 
   function showPhoto() {
-    const it = seq[seqPos], img = $('lbImg');
-    img.style.opacity = 0;
-    img.onload = () => img.style.opacity = 1;
-    img.src = photoUrl(it.p);
-    img.alt = it.p.caption || '';
+    const it = seq[seqPos], want = seqPos;
+    // Remove the previous photo straight away, then show the new one once it has fully loaded.
+    const old = $('lbImg'); if (old) old.remove();
+    let wait = $('lbStage').querySelector('.loading');
+    if (!wait) { wait = document.createElement('div'); wait.className = 'loading'; wait.textContent = 'Loading…'; $('lbStage').appendChild(wait); }
+    $('lightbox').classList.toggle('vid', !!it.p.video);
+    if (it.p.video) {
+      // YouTube video: shown in YouTube's own player. Swiping doesn't work over the player, so the arrows stay visible.
+      wait.remove();
+      const fr = document.createElement('iframe');
+      fr.id = 'lbImg';
+      fr.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.p.id)}?rel=0&playsinline=1`;
+      fr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      fr.allowFullscreen = true;
+      fr.title = it.p.caption || 'Video';
+      $('lbStage').insertBefore(fr, $('lbNext'));
+    }
+    const img = new Image();
+    img.id = 'lbImg'; img.alt = it.p.caption || '';
+    img.onload = () => { if (seqPos !== want || $('lightbox').hidden) return; wait.remove(); $('lbStage').insertBefore(img, $('lbNext')); };
+    img.onerror = () => { if (seqPos === want) wait.textContent = 'This photo couldn’t be loaded.'; };
+    if (!it.p.video) img.src = photoUrl(it.p);
     $('lbCap').textContent = it.p.caption || '';
     $('lbWhere').textContent = `${album.stops[stopIdx].name} · ${it.cat} · ${it.k + 1} / ${it.total}`;
     $('lbPrev').style.visibility = seqPos > 0 ? 'visible' : 'hidden';
     $('lbNext').style.visibility = seqPos < seq.length - 1 ? 'visible' : 'hidden';
     // Preload neighbours so swiping feels instant.
-    [seqPos - 1, seqPos + 1].forEach(j => { if (seq[j]) new Image().src = photoUrl(seq[j].p); });
+    [seqPos - 1, seqPos + 1].forEach(j => { if (seq[j] && !seq[j].p.video) new Image().src = photoUrl(seq[j].p); });
     // Keep the category tab underneath in step with the photo.
     if (it.cat !== cat) {
       cat = it.cat;
@@ -449,7 +471,7 @@
     const lb = $('lightbox');
     if (lb.hidden) return;
     lb.hidden = true; document.body.style.overflow = '';
-    $('lbImg').removeAttribute('src');
+    const im = $('lbImg'); if (im) im.remove();
     if (updateUrl) setUrl(false);
   }
 })();
