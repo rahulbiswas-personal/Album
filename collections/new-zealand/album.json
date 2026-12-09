@@ -550,6 +550,52 @@
               "orig": "IMG_9903.jpeg|6720239"
             }
           ]
+        },
+        {
+          "category": "Hiking",
+          "caption": "Mount Tauhara Track - 4.1 miles with 1,700 ft elevation gain",
+          "photos": [
+            {
+              "file": "photos/rotorua-mxg1cdgs7gg.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg1cdgs7gg.jpg",
+              "caption": "Mount Tauhara Track ",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0109.jpeg|2769832"
+            },
+            {
+              "file": "photos/rotorua-mxg1cdkpkzl.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg1cdkpkzl.jpg",
+              "caption": "Mount Tauhara Track ",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0100.jpeg|1659986"
+            },
+            {
+              "file": "photos/rotorua-mxg1cdobhgi.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg1cdobhgi.jpg",
+              "caption": "Mount Tauhara Track ",
+              "w": 2000,
+              "h": 835,
+              "orig": "IMG_0101.jpeg|4985837"
+            },
+            {
+              "file": "photos/rotorua-mxg1cdrki6u.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg1cdrki6u.jpg",
+              "caption": "Mount Tauhara Track ",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0099.jpeg|1282557"
+            },
+            {
+              "file": "photos/rotorua-mxg1cdvzj7v.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg1cdvzj7v.jpg",
+              "caption": "Mount Tauhara Track ",
+              "w": 2000,
+              "h": 727,
+              "orig": "IMG_0090.jpeg|10341592"
+            }
+          ]
         }
       ],
       "route": [
