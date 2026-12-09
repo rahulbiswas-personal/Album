@@ -594,6 +594,44 @@
               "w": 2000,
               "h": 727,
               "orig": "IMG_0090.jpeg|10341592"
+            },
+            {
+              "file": "photos/rotorua-mxg2xamwhw3.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2xamwhw3.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0112.jpeg|1990422"
+            }
+          ]
+        },
+        {
+          "category": "Running",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/rotorua-mxg2wfgh328.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2wfgh328.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0067.jpeg|2792957"
+            },
+            {
+              "file": "photos/rotorua-mxg2wflg3bp.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2wflg3bp.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0066.jpeg|4954318"
+            },
+            {
+              "file": "photos/rotorua-mxg2wfqxgy0.jpg",
+              "thumb": "photos/thumbs/rotorua-mxg2wfqxgy0.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0069.jpeg|10855639"
             }
           ]
         }
