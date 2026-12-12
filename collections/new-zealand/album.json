@@ -1466,7 +1466,7 @@
         },
         {
           "category": "Hiking",
-          "caption": "Multiple hikes in Queenstown —\nBen Lomond through Tiki Trail - 10miles with ~5,000ft elevation gain. Challenging trail, with exposed ridges, steep drop offs and gusty winds. The last mile needed scrambling over rocks and scree. \n\nRoy’s peak — 8.85 miles, with 4,171 ft elevation gain. Steep climb, but no scrambling over rocks was required ",
+          "caption": "Multiple hikes in Queenstown —\nBen Lomond through Tiki Trail - 10miles with ~5,000ft elevation gain. Challenging trail, with exposed ridges, steep drop offs and gusty winds. The last mile needed scrambling over rocks and scree. \nQueenstown Gardens loop - short, flat hike starting close to city center",
           "photos": [
             {
               "file": "photos/queenstown-mxke98lceqz.jpg",
@@ -1531,6 +1531,30 @@
               "w": 2000,
               "h": 923,
               "orig": "IMG_0397.jpeg|1900615"
+            },
+            {
+              "file": "photos/queenstown-mxkepv0k7f7.jpg",
+              "thumb": "photos/thumbs/queenstown-mxkepv0k7f7.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0345.jpeg|2409654"
+            },
+            {
+              "file": "photos/queenstown-mxkepv517qa.jpg",
+              "thumb": "photos/thumbs/queenstown-mxkepv517qa.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0346.jpeg|7519401"
+            },
+            {
+              "file": "photos/queenstown-mxkepv93iet.jpg",
+              "thumb": "photos/thumbs/queenstown-mxkepv93iet.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 793,
+              "orig": "IMG_0348.jpeg|7948253"
             }
           ]
         }
