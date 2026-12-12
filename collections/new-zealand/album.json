@@ -1647,7 +1647,70 @@
       "to": "2026-11-28",
       "arriveBy": "drive",
       "note": "Campervan leg begins. Stayed at White Horse Hill Campsite.",
-      "groups": [],
+      "groups": [
+        {
+          "category": "Others",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/aoraki-mount-cook-mxkfte1pjso.jpg",
+              "thumb": "photos/thumbs/aoraki-mount-cook-mxkfte1pjso.jpg",
+              "caption": "This is supposed to be a 4 person campervan, but in our experience the most this can host is a family of four - two adults and two kids. In any case, only one person can operate inside the van!",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0438.jpeg|3536071"
+            },
+            {
+              "file": "photos/aoraki-mount-cook-mxkfte9st6r.jpg",
+              "thumb": "photos/thumbs/aoraki-mount-cook-mxkfte9st6r.jpg",
+              "caption": "Two queen sized beds, quire comfortable. ",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0540.jpeg|5418070"
+            },
+            {
+              "file": "photos/aoraki-mount-cook-mxkftednx2x.jpg",
+              "thumb": "photos/thumbs/aoraki-mount-cook-mxkftednx2x.jpg",
+              "caption": "1st night’s dinner - was an instant tom yum noodle soup",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0538.jpeg|4460809"
+            },
+            {
+              "file": "photos/aoraki-mount-cook-mxkfteh17bc.jpg",
+              "thumb": "photos/thumbs/aoraki-mount-cook-mxkfteh17bc.jpg",
+              "caption": "The campground had rabbits running around, no dogs were allowed in the campground",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0539.jpeg|1993560"
+            },
+            {
+              "file": "photos/aoraki-mount-cook-mxkfz2xcn3k.jpg",
+              "thumb": "photos/thumbs/aoraki-mount-cook-mxkfz2xcn3k.jpg",
+              "caption": "Fleet of white RVs, same campground ",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0593.jpeg|7631373"
+            },
+            {
+              "file": "photos/aoraki-mount-cook-mxkfz2yt6mo.jpg",
+              "thumb": "photos/thumbs/aoraki-mount-cook-mxkfz2yt6mo.jpg",
+              "caption": "",
+              "w": 773,
+              "h": 1031,
+              "orig": "IMG_0595.jpeg|485595"
+            },
+            {
+              "file": "photos/aoraki-mount-cook-mxkfz32f5y5.jpg",
+              "thumb": "photos/thumbs/aoraki-mount-cook-mxkfz32f5y5.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0591.jpeg|2658373"
+            }
+          ]
+        }
+      ],
       "route": [
         [
           -45.03117,
