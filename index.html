@@ -35,7 +35,8 @@
 
   /* ---------- Collection page ---------- */
   #collection { position: fixed; inset: 0; }
-  #map { position: absolute; inset: 0; right: var(--panel-w); background: #dfe7ea; }
+  #map { position: absolute; inset: 0; right: var(--panel-w); background: #dfe7ea; transition: right .3s ease; }
+  body.wide { --panel-w: clamp(420px, 60vw, 980px); }
   header.bar {
     position: absolute; top: 12px; left: 12px; z-index: 600; max-width: calc(100% - var(--panel-w) - 24px);
     background: rgba(255,255,255,.95); border-radius: 12px; padding: 10px 14px 10px 10px;
@@ -47,7 +48,7 @@
   header.bar p { margin: 1px 0 0; font-size: 12.5px; color: var(--muted); }
 
   #panel {
-    position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel-w); z-index: 700;
+    position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel-w); z-index: 700; transition: width .3s ease;
     background: var(--paper); border-left: 1px solid var(--line);
     display: flex; flex-direction: column;
   }
@@ -78,10 +79,11 @@
   .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .tabs .count { opacity: .6; margin-left: 4px; font-size: 12px; }
   .gcap { margin: 0 0 12px; color: #374151; font-style: italic; line-height: 1.5; white-space: pre-wrap; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 30%), 1fr)); gap: 6px; }
+  .grid > * { min-width: 0; }
   .grid button { border: 0; padding: 0; background: none; cursor: zoom-in; text-align: left; }
-  .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; background: #e7e5e0; }
-  .grid .tw { position: relative; display: block; }
+  .grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; background: #e7e5e0; }
+  .grid .tw { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; overflow: hidden; background: #e7e5e0; }
   .grid .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
   #lightbox iframe { width: min(100%, calc((100vh - 160px) * 16 / 9)); aspect-ratio: 16 / 9; border: 0; background: #000; }
   #lightbox.vid .nav { display: block !important; z-index: 2; }
@@ -117,6 +119,7 @@
   /* ---------- Phones ---------- */
   @media (max-width: 760px) {
     #map { right: 0; }
+    body.wide { --panel-w: 420px; }
     header.bar { max-width: calc(100% - 24px); right: 12px; }
     #panel { left: 0; right: 0; top: auto; width: auto; height: 78vh; border-left: 0; z-index: 1100;
              border-radius: 18px 18px 0 0; box-shadow: 0 -6px 30px rgba(0,0,0,.25);
@@ -275,6 +278,7 @@
   function showOverview(push) {
     stopIdx = -1; cat = null;
     drawn.setActive(-1);
+    setWide(false);
     $('stopNav').hidden = true;
     const first = album.stops[0], last = album.stops[album.stops.length - 1];
     const range = first ? Album.formatDates(first.from || first.to, last.to || last.from) : '';
@@ -294,7 +298,14 @@
       b.onclick = () => openStop(+b.dataset.i, true));
     $('panelBody').scrollTop = 0;
     if (push !== undefined) setUrl(push);
-    if (push) Album.fitAlbum(L, map, album, 50);
+    if (push) setTimeout(() => Album.fitAlbum(L, map, album, 50), 320);
+  }
+
+  // A stop's photos get a wider panel; the map shrinks to a close-up of the stop.
+  function setWide(on) {
+    if (document.body.classList.contains('wide') === on) return false;
+    document.body.classList.toggle('wide', on);
+    return true;
   }
 
   // ---- Panel: one stop ----
@@ -334,14 +345,18 @@
     $('nextStop').disabled = i === album.stops.length - 1;
     if (changed) $('panelBody').scrollTop = 0;
     openSheet();
-    if (changed) {
+    const resized = setWide(true);
+    if (changed || resized) {
       const ll = [s.lat, s.lng];
       if (isPhone()) {
         // keep the pin visible above the bottom sheet
         const z = Math.max(map.getZoom(), 7);
         const pt = map.project(ll, z).add([0, window.innerHeight * 0.3]);
         map.flyTo(map.unproject(pt, z), z, { duration: 0.6 });
-      } else map.flyTo(ll, Math.max(map.getZoom(), 8), { duration: 0.6 });
+      } else {
+        // Wait for the panel to finish widening, then zoom in on the stop.
+        setTimeout(() => { map.invalidateSize(); map.flyTo(ll, Math.max(map.getZoom(), 11), { duration: 0.7 }); }, resized ? 320 : 0);
+      }
     }
     if (push) setUrl(true);
   }
