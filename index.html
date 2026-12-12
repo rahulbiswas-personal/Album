@@ -360,7 +360,7 @@
         map.flyTo(map.unproject(pt, z), z, { duration: 0.6 });
       } else {
         // Wait for the panel to finish widening, then zoom in on the stop.
-        setTimeout(() => { map.invalidateSize(); map.flyTo(ll, Math.max(map.getZoom(), 11), { duration: 0.7 }); }, resized ? 320 : 0);
+        setTimeout(() => { map.invalidateSize(); map.flyTo(ll, 9, { duration: 0.7 });   // 9 shows the stop with its surrounding region }, resized ? 320 : 0);
       }
     }
     if (push) setUrl(true);
