@@ -115,6 +115,14 @@
                    border: 0; color: #fff; width: 46px; height: 46px; border-radius: 50%; font-size: 24px; cursor: pointer; }
   #lightbox .nav:hover { background: rgba(255,255,255,.25); }
   #lightbox .prev { left: 14px; } #lightbox .next { right: 14px; }
+  #lightbox .divider { text-align: center; padding: 24px; max-width: 520px; }
+  #lightbox .divider .done { color: #9ca3af; margin: 0 0 14px; font-size: 15px; }
+  #lightbox .divider h3 { font-family: var(--serif); font-size: 30px; font-weight: 600; margin: 0 0 10px; line-height: 1.2; }
+  #lightbox .divider h3 span { color: #9ca3af; font-size: 18px; font-family: var(--sans); font-weight: 400; }
+  #lightbox .divider .cap { color: #d1d5db; font-style: italic; line-height: 1.5; margin: 0 0 6px; white-space: pre-wrap; }
+  #lightbox .divider .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+  #lightbox .divider button { font-size: 16px; padding: 12px 18px; min-height: 44px; border-radius: 999px; border: 1px solid #4b5563; background: transparent; color: #f3f4f6; cursor: pointer; }
+  #lightbox .divider button.primary { background: #f3f4f6; color: #111827; border-color: #f3f4f6; font-weight: 600; }
   #lightbox .caption { padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); text-align: center;
                        max-width: 760px; margin: 0 auto; line-height: 1.5; min-height: 54px; white-space: pre-wrap; }
 
@@ -387,8 +395,33 @@
   function buildSeq() {
     seq = [];
     if (stopIdx < 0) return;
-    Album.groupsWithPhotos(album, album.stops[stopIdx]).forEach(g =>
-      g.photos.forEach((p, k) => seq.push({ cat: g.category, k, p, total: g.photos.length })));
+    const groups = Album.groupsWithPhotos(album, album.stops[stopIdx]);
+    groups.forEach((g, gi) => {
+      g.photos.forEach((p, k) => seq.push({ cat: g.category, k, p, total: g.photos.length }));
+      // A divider screen after each category: "That's all … / Next: …", or "End of <stop>" after the last one.
+      seq.push({ divider: true, cat: g.category, total: g.photos.length, next: groups[gi + 1] || null });
+    });
+  }
+
+  function showDivider(it) {
+    const stop = album.stops[stopIdx], nextStop = album.stops[stopIdx + 1];
+    const n = it.next;
+    const box = document.createElement('div');
+    box.id = 'lbImg'; box.className = 'divider';
+    box.innerHTML = `
+      <p class="done">That’s all ${it.total} in ${esc(it.cat)}</p>
+      ${n ? `<h3>Next: ${esc(n.category)} <span>· ${n.photos.length} ${n.photos.length === 1 ? 'item' : 'items'}</span></h3>
+             ${n.caption ? `<p class="cap">${esc(n.caption)}</p>` : ''}`
+          : `<h3>End of ${esc(stop.name)}</h3>`}
+      <div class="btns">
+        ${n ? '<button class="primary" data-act="go">Continue →</button>' : ''}
+        ${!n && nextStop ? `<button class="primary" data-act="stop">Next stop: ${esc(nextStop.name)} →</button>` : ''}
+        <button data-act="grid">Back to grid</button>
+      </div>`;
+    box.querySelector('[data-act="go"]')?.addEventListener('click', () => step(1));
+    box.querySelector('[data-act="grid"]').addEventListener('click', () => $('lbClose').click());
+    box.querySelector('[data-act="stop"]')?.addEventListener('click', () => { closeLightbox(true); openStop(stopIdx + 1, true); });
+    $('lbStage').insertBefore(box, $('lbNext'));
   }
 
   // ---- Bottom sheet on phones ----
@@ -450,7 +483,17 @@
     const old = $('lbImg'); if (old) old.remove();
     let wait = $('lbStage').querySelector('.loading');
     if (!wait) { wait = document.createElement('div'); wait.className = 'loading'; wait.textContent = 'Loading…'; $('lbStage').appendChild(wait); }
-    $('lightbox').classList.toggle('vid', !!it.p.video);
+    $('lightbox').classList.toggle('vid', !!(it.p && it.p.video));
+    $('lbPrev').style.visibility = seqPos > 0 ? 'visible' : 'hidden';
+    $('lbNext').style.visibility = seqPos < seq.length - 1 ? 'visible' : 'hidden';
+    if (it.divider) {
+      wait.remove();
+      showDivider(it);
+      $('lbCap').textContent = '';
+      $('lbWhere').textContent = album.stops[stopIdx].name;
+      if (it.next && it.next.photos[0] && !it.next.photos[0].video) new Image().src = photoUrl(it.next.photos[0]);
+      return;
+    }
     if (it.p.video) {
       // YouTube video: shown in YouTube's own player. Swiping doesn't work over the player, so the arrows stay visible.
       wait.remove();
@@ -469,10 +512,8 @@
     if (!it.p.video) img.src = photoUrl(it.p);
     $('lbCap').textContent = it.p.caption || '';
     $('lbWhere').textContent = `${album.stops[stopIdx].name} · ${it.cat} · ${it.k + 1} / ${it.total}`;
-    $('lbPrev').style.visibility = seqPos > 0 ? 'visible' : 'hidden';
-    $('lbNext').style.visibility = seqPos < seq.length - 1 ? 'visible' : 'hidden';
     // Preload neighbours so swiping feels instant.
-    [seqPos - 1, seqPos + 1].forEach(j => { if (seq[j] && !seq[j].p.video) new Image().src = photoUrl(seq[j].p); });
+    [seqPos - 1, seqPos + 1].forEach(j => { if (seq[j] && seq[j].p && !seq[j].p.video) new Image().src = photoUrl(seq[j].p); });
     // Keep the category tab underneath in step with the photo.
     if (it.cat !== cat) {
       cat = it.cat;
