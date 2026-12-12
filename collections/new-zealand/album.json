@@ -1110,6 +1110,60 @@
               "orig": "IMG_0304.jpeg|2271743"
             }
           ]
+        },
+        {
+          "category": "Others",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/wellington-mxkbr352juj.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbr352juj.jpg",
+              "caption": "Wellington Botanical Garden — cable car",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0319.jpeg|2181678"
+            },
+            {
+              "file": "photos/wellington-mxkbr3ajy7o.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbr3ajy7o.jpg",
+              "caption": "Wellington Botanical Garden - art install (apparently, you can hear the city in this funnel)",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0311.jpeg|9097358"
+            },
+            {
+              "file": "photos/wellington-mxkbr3dsd20.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbr3dsd20.jpg",
+              "caption": "Wellington Botanical Garden",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0310.jpeg|2061410"
+            },
+            {
+              "file": "photos/wellington-mxkbr3hfnc0.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbr3hfnc0.jpg",
+              "caption": "Wellington Botanical Garden",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0309.jpeg|2263066"
+            },
+            {
+              "file": "photos/wellington-mxkbr3kyiox.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbr3kyiox.jpg",
+              "caption": "Wellington Botanical Garden",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0306.jpeg|2054731"
+            },
+            {
+              "file": "photos/wellington-mxkbr3ovioj.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbr3ovioj.jpg",
+              "caption": "Unbothered by my close proximity",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0326.jpeg|3679310"
+            }
+          ]
         }
       ],
       "route": [
