@@ -69,6 +69,10 @@
   .stoplist .nm { font-weight: 600; }
   .stoplist .meta { color: var(--muted); font-size: 13px; }
 
+  .titlerow { display: flex; align-items: center; gap: 6px; margin: 0 0 4px -8px; }
+  .titlerow h2 { margin: 0 !important; }
+  .back { flex: none; width: 40px; height: 40px; border: 0; background: none; border-radius: 10px; font-size: 32px; line-height: 1; cursor: pointer; color: var(--ink); padding: 0 0 4px; }
+  .back:hover { background: #f0eee9; }
   .stop h2 { font-family: var(--serif); font-size: 28px; margin: 0 0 4px; line-height: 1.15; }
   .stop .dates { color: var(--muted); margin: 0 0 4px; }
   .stop .arrived { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
@@ -325,7 +329,7 @@
     }
     $('panelBody').innerHTML = `
       <div class="stop">
-        <h2>${esc(s.name)}</h2>
+        <div class="titlerow"><button class="back" id="backToAll" title="All stops" aria-label="All stops">‹</button><h2>${esc(s.name)}</h2></div>
         <p class="dates">${esc(Album.formatDates(s.from, s.to))}</p>
         ${arrived ? `<p class="arrived">${arrived}</p>` : ''}
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
@@ -339,6 +343,7 @@
       $('panelBody').querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
       renderCategory(); buildSeq(); setUrl(false);
     });
+    $('backToAll').onclick = () => showOverview(true);
     renderCategory(); buildSeq();
     $('stopNav').hidden = false;
     $('prevStop').disabled = i === 0;
