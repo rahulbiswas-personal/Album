@@ -1079,8 +1079,39 @@
       "from": "2026-11-20",
       "to": "2026-11-23",
       "arriveBy": "drive",
-      "note": "",
-      "groups": [],
+      "note": "Capital of New Zealand. Great food which was surprisingly inexpensive! Our southernmost stop io the North Island. ",
+      "groups": [
+        {
+          "category": "Running",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/wellington-mxkbgpkw2zd.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbgpkw2zd.jpg",
+              "caption": "~6 miles along the bay",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0299.jpeg|3230325"
+            },
+            {
+              "file": "photos/wellington-mxkbgplt2px.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbgplt2px.jpg",
+              "caption": "Bird enjoying the sun",
+              "w": 698,
+              "h": 931,
+              "orig": "IMG_0301.jpeg|224120"
+            },
+            {
+              "file": "photos/wellington-mxkbgpplgw2.jpg",
+              "thumb": "photos/thumbs/wellington-mxkbgpplgw2.jpg",
+              "caption": "Because running and coffee go together ",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0304.jpeg|2271743"
+            }
+          ]
+        }
+      ],
       "route": [
         [
           -38.98899,
