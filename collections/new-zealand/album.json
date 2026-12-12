@@ -1194,14 +1194,6 @@
               "orig": "IMG_0297.jpeg|2017982"
             },
             {
-              "file": "photos/wellington-mxkc9jdu0zo.jpg",
-              "thumb": "photos/thumbs/wellington-mxkc9jdu0zo.jpg",
-              "caption": "",
-              "w": 2000,
-              "h": 1500,
-              "orig": "IMG_0296.jpeg|2747782"
-            },
-            {
               "file": "photos/wellington-mxkc9jhi9mp.jpg",
               "thumb": "photos/thumbs/wellington-mxkc9jhi9mp.jpg",
               "caption": "",
@@ -1224,14 +1216,52 @@
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0259.jpeg|2542444"
+            }
+          ]
+        },
+        {
+          "category": "Wildlife reserves",
+          "caption": "A wild life reserve right in the city. This reserve has been instrumental in providing a predator free habitat for some of the most endangered species in New Zealand",
+          "photos": [
+            {
+              "file": "photos/wellington-mxkci3zi1ba.jpg",
+              "thumb": "photos/thumbs/wellington-mxkci3zi1ba.jpg",
+              "caption": "Quail - not endangered",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0290.jpeg|4798226"
             },
             {
-              "file": "photos/wellington-mxkc9jryplj.jpg",
-              "thumb": "photos/thumbs/wellington-mxkc9jryplj.jpg",
-              "caption": "",
+              "file": "photos/wellington-mxkci42v5v9.jpg",
+              "thumb": "photos/thumbs/wellington-mxkci42v5v9.jpg",
+              "caption": "Quail - not endangered",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0289.jpeg|1023083"
+            },
+            {
+              "file": "photos/wellington-mxkci46ef9g.jpg",
+              "thumb": "photos/thumbs/wellington-mxkci46ef9g.jpg",
+              "caption": "Tuatara - endangered",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0287.jpeg|1110045"
+            },
+            {
+              "file": "photos/wellington-mxkci4am58z.jpg",
+              "thumb": "photos/thumbs/wellington-mxkci4am58z.jpg",
+              "caption": "Tuatara - endangered",
               "w": 2000,
               "h": 1500,
-              "orig": "IMG_0331.jpeg|2309738"
+              "orig": "IMG_0284.jpeg|3512509"
+            },
+            {
+              "file": "photos/wellington-mxkci4euqig.jpg",
+              "thumb": "photos/thumbs/wellington-mxkci4euqig.jpg",
+              "caption": "Tuatara - endangered",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0281.jpeg|4043585"
             }
           ]
         }
