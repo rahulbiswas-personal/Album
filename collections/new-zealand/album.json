@@ -1450,7 +1450,21 @@
       "to": "2026-11-26",
       "arriveBy": "flight",
       "note": "Bungee, food and an epic hike!",
-      "groups": []
+      "groups": [
+        {
+          "category": "Running",
+          "caption": "",
+          "photos": [
+            {
+              "video": "youtube",
+              "id": "vcWk1ppb78s",
+              "thumb": "https://i.ytimg.com/vi/vcWk1ppb78s/hqdefault.jpg",
+              "caption": "",
+              "orig": "BungyJump.mp4|32586424"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "aoraki-mount-cook",

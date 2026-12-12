@@ -1,5 +1,6 @@
 {
   "title": "Photo albums",
   "subtitle": "Trips and collections, on a map.",
-  "baseUrl": ""
+  "baseUrl": "",
+  "youtubeClientId": "756840346622-dq0ft8b93nfkgfoucrkgjfbnqbm5cuo3.apps.googleusercontent.com"
 }
