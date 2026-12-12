@@ -261,14 +261,16 @@
         const head = ref.object.sha;
         const baseTree = (await (await gh(`/git/commits/${head}`)).json()).tree.sha;
         const tree = [], versions = new Map();
-        const photos = [...writes.values()].filter(d => typeof d !== 'string').length;
+        // Each photo is two files (full size + thumbnail); count photos, not files.
+        const photos = [...writes.keys()].filter(p => typeof writes.get(p) !== 'string' && !p.includes('/thumbs/')).length;
         let n = 0;
         for (const [path, data] of writes) {
           let sha;
           if (typeof data === 'string') {
             sha = (await (await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: data, encoding: 'utf-8' }) })).json()).sha;
           } else {
-            progress && progress(`Uploading photo ${++n} of ${photos}…`);
+            if (!path.includes('/thumbs/')) n++;
+            progress && progress(`Uploading photo ${Math.max(n, 1)} of ${photos}…`);
             // A photo already uploaded in an earlier, unfinished save is not sent again.
             sha = uploaded.get(data) || (await (await gh('/git/blobs', { method: 'POST',
               body: JSON.stringify({ content: await blobToBase64(data), encoding: 'base64' }) })).json()).sha;
