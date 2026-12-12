@@ -270,7 +270,7 @@
             sha = (await (await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: data, encoding: 'utf-8' }) })).json()).sha;
           } else {
             if (!path.includes('/thumbs/')) n++;
-            progress && progress(`Uploading photo ${Math.max(n, 1)} of ${photos}…`);
+            progress && progress(photos ? `Uploading photo ${Math.max(n, 1)} of ${photos}…` : 'Saving video covers…');
             // A photo already uploaded in an earlier, unfinished save is not sent again.
             sha = uploaded.get(data) || (await (await gh('/git/blobs', { method: 'POST',
               body: JSON.stringify({ content: await blobToBase64(data), encoding: 'base64' }) })).json()).sha;
@@ -705,7 +705,7 @@
 
   function deletePhoto(g, k) {
     const p = g.photos[k];
-    if (!p.video) [p.file, p.thumb].filter(Boolean).forEach(path => {
+    [p.file, p.thumb].filter(t => t && !/^https?:/.test(t)).forEach(path => {
       if (pending.has(path)) pending.delete(path); else toDelete.add(path);
       if (urlCache.has(path)) { URL.revokeObjectURL(urlCache.get(path)); urlCache.delete(path); }
     });
@@ -722,10 +722,35 @@
               /^([A-Za-z0-9_-]{11})$/.exec(url.trim());
     return m ? m[1] : null;
   }
-  function addVideoItem(stop, category, id, orig) {
+  function addVideoItem(stop, category, id, orig, thumb) {
     let g = stop.groups.find(x => x.category === category);
     if (!g) { g = { category, caption: '', photos: [] }; stop.groups.push(g); }
-    g.photos.push({ video: 'youtube', id, thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, caption: '', orig: orig || '' });
+    // thumb: a still taken from the video and stored with the album; otherwise YouTube's own picture.
+    g.photos.push({ video: 'youtube', id, thumb: thumb || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, caption: '', orig: orig || '' });
+  }
+
+  // Take a still frame from a video file on this device (about 1 second in) to use as its cover.
+  function videoStill(file) {
+    return new Promise(resolve => {
+      const url = URL.createObjectURL(file), v = document.createElement('video');
+      let done = false;
+      const finish = blob => { if (done) return; done = true; URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); resolve(blob); };
+      setTimeout(() => finish(null), 15000);   // give up quietly; YouTube's picture is used instead
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+      v.onseeked = () => {
+        try {
+          const w = v.videoWidth, h = v.videoHeight;
+          if (!w || !h) return finish(null);
+          const scale = Math.min(1, THUMB_EDGE * 2 / Math.max(w, h));
+          const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          c.toBlob(b => finish(b), 'image/jpeg', THUMB_Q);
+        } catch (e) { finish(null); }
+      };
+      v.onerror = () => finish(null);
+      v.src = url;
+    });
   }
 
   const yt = (() => {
@@ -809,9 +834,13 @@
       const f = files[i], key = `${f.name}|${f.size}`;
       if (known.has(key)) continue;
       try {
+        busy(`Preparing video ${i + 1} of ${files.length}…`);
+        const still = await videoStill(f);
         const id = await uploadVideo(f, `${album.title} – ${stop.name}`,
           pc => busy(`Uploading video ${i + 1} of ${files.length} to YouTube… ${pc}%`));
-        addVideoItem(stop, category, id, key); known.add(key); done++;
+        let thumb = '';
+        if (still) { thumb = `photos/thumbs/${stop.id}-video-${id}.jpg`; pending.set(thumb, still); }
+        addVideoItem(stop, category, id, key, thumb); known.add(key); done++;
         markDirty();
       } catch (e) { console.error(e); failed.push(e.message); }
     }
@@ -1001,7 +1030,7 @@
         <textarea data-gcap="${gi}" placeholder="Caption for ${esc(g.category)} at this stop (optional)">${esc(g.caption)}</textarea>
         <div class="photos">${g.photos.map((p, k) => `
           <div class="ph">
-            ${p.video ? `<div style="position:relative"><img class="thumb" src="${esc(p.thumb)}" alt=""><span style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 6px;border-radius:5px">▶ YouTube</span></div>`
+            ${p.video ? `<div style="position:relative">${/^https?:/.test(p.thumb) ? `<img class="thumb" src="${esc(p.thumb)}" alt="">` : `<div data-img="${esc(p.thumb)}"><div class="ph-missing">Loading…</div></div>`}<span style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 6px;border-radius:5px">▶ YouTube</span></div>`
               : `<div data-img="${esc(p.thumb || p.file)}"><div class="ph-missing">Loading…</div></div>`}
             <div>
               <textarea data-pcap="${gi}:${k}" placeholder="Photo caption (optional)">${esc(p.caption)}</textarea>
@@ -1096,7 +1125,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}">\n<meta name="twitter:c
       }
       const a = albumForSave();
       const base = `collections/${collId}/`;
-      for (const [p, blob] of pending) { writes.set(base + p, blob); photoCount++; }
+      for (const [p, blob] of pending) { writes.set(base + p, blob); if (!p.includes('/thumbs/')) photoCount++; }
       for (const p of toDelete) deletes.push(base + p);
       writes.set(path, JSON.stringify(a, null, 2) + '\n');
       writes.set(`share/${collId}.html`, sharePage(a));
@@ -1111,7 +1140,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}">\n<meta name="twitter:c
     busy('Saving…');
     try {
       const versions = await store.commit({ writes, deletes, progress: busy,
-        message: `Update ${album && dirty ? album.title : 'site settings'}` + (photoCount ? ` (${photoCount / 2} new photo${photoCount === 2 ? '' : 's'})` : '') });
+        message: `Update ${album && dirty ? album.title : 'site settings'}` + (photoCount ? ` (${photoCount} new photo${photoCount === 1 ? '' : 's'})` : '') });
       pending.clear(); toDelete.clear();
       dirty = siteDirty = false;
       if (album) {

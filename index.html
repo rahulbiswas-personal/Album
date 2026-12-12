@@ -255,7 +255,7 @@
   }
 
   function photoUrl(p) { return base + p.file; }
-  function thumbUrl(p) { return p.video ? p.thumb : base + (p.thumb || p.file); }
+  function thumbUrl(p) { const t = p.thumb || p.file; return /^https?:/.test(t) ? t : base + t; }
 
   // ---- Address bar ↔ what is shown ----
   function setUrl(push) {
