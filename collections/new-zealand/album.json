@@ -1113,7 +1113,7 @@
         },
         {
           "category": "Others",
-          "caption": "Botanical Gardens and Weta Studio. Weta makes props for Hollywood, most famously for Lord of the Rings series. ",
+          "caption": "Botanical Gardens & Weta Studio. Weta makes props for Hollywood, most famously for Lord of the Rings series. ",
           "photos": [
             {
               "file": "photos/wellington-mxkbr352juj.jpg",
@@ -1286,6 +1286,28 @@
               "w": 1500,
               "h": 2000,
               "orig": "IMG_0281.jpeg|4043585"
+            }
+          ]
+        },
+        {
+          "category": "Museums",
+          "caption": "Te Papa museum",
+          "photos": [
+            {
+              "file": "photos/wellington-mxkd0uuzi81.jpg",
+              "thumb": "photos/thumbs/wellington-mxkd0uuzi81.jpg",
+              "caption": "World’s largest squid in one piece",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0250.jpeg|2497847"
+            },
+            {
+              "file": "photos/wellington-mxkd0uz0ca9.jpg",
+              "thumb": "photos/thumbs/wellington-mxkd0uz0ca9.jpg",
+              "caption": "Canoe - an important part of the Māori history. Early settlers from the Polynesian island were said to have arrived on canoes. ",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0249.jpeg|2810040"
             }
           ]
         }
