@@ -2811,11 +2811,58 @@
       "name": "Christchurch",
       "lat": -43.5321,
       "lng": 172.6362,
-      "from": "",
-      "to": "",
+      "from": "2026-12-02",
+      "to": "2026-12-04",
       "arriveBy": "flight",
       "note": "",
-      "groups": []
+      "groups": [
+        {
+          "category": "Running",
+          "caption": "7.18 miles on a flat path, mostly along a creek (Avon river)",
+          "photos": [
+            {
+              "file": "photos/christchurch-mxlih1vwles.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlih1vwles.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0851.jpeg|8109623"
+            },
+            {
+              "file": "photos/christchurch-mxlih20m0bf.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlih20m0bf.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0852.jpeg|5270090"
+            },
+            {
+              "file": "photos/christchurch-mxlih244vfs.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlih244vfs.jpg",
+              "caption": "",
+              "w": 1459,
+              "h": 1943,
+              "orig": "IMG_0853.jpeg|1426122"
+            },
+            {
+              "file": "photos/christchurch-mxlih277440.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlih277440.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0854.jpeg|1393761"
+            },
+            {
+              "file": "photos/christchurch-mxlih2bhhvs.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlih2bhhvs.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0856.jpeg|6348058"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
