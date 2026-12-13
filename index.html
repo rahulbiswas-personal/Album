@@ -83,7 +83,7 @@
   .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
   /* A short shake to draw the eye to the category tabs when a stop opens. */
   @keyframes tabshake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-4px) rotate(-1deg); } 40% { transform: translateX(4px) rotate(1deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
-  .tabs.shake button { animation: tabshake .5s ease-in-out; }
+  .tabs.shake button { animation: tabshake .5s ease-in-out 10; }   /* 10 × 0.5 s = a 5-second shake */
   @media (prefers-reduced-motion: reduce) { .tabs.shake button { animation: none; } }
   .tabs .count { opacity: .6; margin-left: 4px; font-size: 12px; }
   .gcap { margin: 0 0 12px; color: #374151; font-style: italic; line-height: 1.5; white-space: pre-wrap; }
@@ -379,7 +379,8 @@
     if (push) setUrl(true);
   }
 
-  // Shake the category tabs at 0, 2 and 4 seconds after a stop opens (5 seconds in all).
+  // Shake the category tabs when a stop opens: up to 3 shakes of 5 seconds each, 2 seconds apart
+  // (shaking 0–5 s, 7–12 s and 14–19 s).
   // Stops early if a tab is tapped or another view opens.
   let shakeTimers = [];
   function shakeTabs() {
@@ -388,12 +389,13 @@
     if (!tabs || tabs.children.length < 2) return;
     const stopShaking = () => { shakeTimers.forEach(clearTimeout); shakeTimers = []; tabs.classList.remove('shake'); };
     tabs.addEventListener('click', stopShaking, { once: true });
-    [0, 2000, 4000].forEach(t => shakeTimers.push(setTimeout(() => {
+    const SHAKE = 5000, GAP = 2000, TIMES = 3;
+    for (let k = 0; k < TIMES; k++) shakeTimers.push(setTimeout(() => {
       if (!tabs.isConnected) return stopShaking();
       tabs.classList.remove('shake'); void tabs.offsetWidth;   // restart the animation
       tabs.classList.add('shake');
-      shakeTimers.push(setTimeout(() => tabs.classList.remove('shake'), 500));
-    }, t)));
+      shakeTimers.push(setTimeout(() => tabs.classList.remove('shake'), SHAKE));
+    }, k * (SHAKE + GAP)));
   }
 
   function renderCategory() {
