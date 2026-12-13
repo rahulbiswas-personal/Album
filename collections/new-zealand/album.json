@@ -1638,7 +1638,7 @@
       "from": "2026-11-26",
       "to": "2026-11-28",
       "arriveBy": "drive",
-      "note": "Campervan leg begins. Stayed at White Horse Hill Campsite.",
+      "note": "Campervan leg begins. Stayed at White Horse Hill Campsite. This area of the South Island is a flat valley with imposing granite mountains rising. Mount Cook is 12,000ft high.",
       "groups": [
         {
           "category": "Others",
@@ -1709,7 +1709,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5wtttmd.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5wtttmd.jpg",
-              "caption": "",
+              "caption": "Tasman glacier",
               "w": 2000,
               "h": 924,
               "orig": "IMG_8441.jpeg|6138929"
@@ -1717,7 +1717,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5wxoqz4.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5wxoqz4.jpg",
-              "caption": "",
+              "caption": "Tasman glacier",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0580.jpeg|2656032"
@@ -1725,7 +1725,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5x1e95t.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5x1e95t.jpg",
-              "caption": "",
+              "caption": "Tasman glacier",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0578.jpeg|2537268"
@@ -1741,7 +1741,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5x8b933.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5x8b933.jpg",
-              "caption": "",
+              "caption": "Kea Point Track",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0573.jpeg|4051045"
@@ -1749,31 +1749,15 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5xd5ryk.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5xd5ryk.jpg",
-              "caption": "",
+              "caption": "Sealy Tarns — tarns is a still alpine lake ",
               "w": 1500,
               "h": 2000,
               "orig": "IMG_0569.jpeg|8349178"
             },
             {
-              "file": "photos/aoraki-mount-cook-mxkg5xgv2vb.jpg",
-              "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5xgv2vb.jpg",
-              "caption": "",
-              "w": 2000,
-              "h": 1500,
-              "orig": "IMG_0571.jpeg|3851251"
-            },
-            {
-              "file": "photos/aoraki-mount-cook-mxkg5xkov6o.jpg",
-              "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5xkov6o.jpg",
-              "caption": "",
-              "w": 2000,
-              "h": 1500,
-              "orig": "IMG_0572.jpeg|3880052"
-            },
-            {
               "file": "photos/aoraki-mount-cook-mxkg5xnswmp.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5xnswmp.jpg",
-              "caption": "",
+              "caption": "Seal Tarns",
               "w": 1500,
               "h": 2000,
               "orig": "IMG_0567.jpeg|2145168"
@@ -1781,7 +1765,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5xrbmr5.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5xrbmr5.jpg",
-              "caption": "",
+              "caption": "Seal Tarns",
               "w": 1500,
               "h": 2000,
               "orig": "IMG_0566.jpeg|2737878"
@@ -1789,7 +1773,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5xv08vb.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5xv08vb.jpg",
-              "caption": "",
+              "caption": "Seal Tarns",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0561.jpeg|3373699"
@@ -1797,7 +1781,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5xyu87k.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5xyu87k.jpg",
-              "caption": "",
+              "caption": "Seal Tarns",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0565.jpeg|3902060"
@@ -1805,7 +1789,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5y2wf1t.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5y2wf1t.jpg",
-              "caption": "",
+              "caption": "Seal Tarns (the tarns)",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0560.jpeg|4621596"
@@ -1821,7 +1805,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5y9i80g.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5y9i80g.jpg",
-              "caption": "",
+              "caption": "Lake Tekapo",
               "w": 1500,
               "h": 2000,
               "orig": "IMG_0554.jpeg|4102846"
@@ -1829,7 +1813,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5yclp8p.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5yclp8p.jpg",
-              "caption": "",
+              "caption": "Lake Tekapo",
               "w": 2000,
               "h": 1499,
               "orig": "IMG_0552.jpeg|1538186"
@@ -1837,7 +1821,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5yfqid4.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5yfqid4.jpg",
-              "caption": "",
+              "caption": "Hockey Valley Track — Mount Cook in the background",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0536.jpeg|2221835"
@@ -1845,7 +1829,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5yj6akj.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5yj6akj.jpg",
-              "caption": "",
+              "caption": "Hockey Valley Track",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0531.jpeg|2636245"
@@ -1853,7 +1837,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5ym2hqr.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5ym2hqr.jpg",
-              "caption": "",
+              "caption": "Hockey Valley Track",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0525.jpeg|1006649"
@@ -1861,7 +1845,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5ypoarb.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5ypoarb.jpg",
-              "caption": "",
+              "caption": "Hockey Valley Track",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0515.jpeg|2996107"
@@ -1869,7 +1853,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5ytua50.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5ytua50.jpg",
-              "caption": "",
+              "caption": "Hockey Valley Track",
               "w": 1500,
               "h": 2000,
               "orig": "IMG_0510.jpeg|5848174"
@@ -1877,7 +1861,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5yxyexu.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5yxyexu.jpg",
-              "caption": "",
+              "caption": "Hockey Valley Track — the bird was modeling for us",
               "w": 1500,
               "h": 2000,
               "orig": "IMG_0505.jpeg|6284843"
@@ -1885,7 +1869,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5z1hd6m.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5z1hd6m.jpg",
-              "caption": "",
+              "caption": "Hockey Valley Track",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0496.jpeg|3139833"
@@ -1901,7 +1885,7 @@
             {
               "file": "photos/aoraki-mount-cook-mxkg5z9c878.jpg",
               "thumb": "photos/thumbs/aoraki-mount-cook-mxkg5z9c878.jpg",
-              "caption": "",
+              "caption": "Lake Pukaki in the background",
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0454.jpeg|5319233"
