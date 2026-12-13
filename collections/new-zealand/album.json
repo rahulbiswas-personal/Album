@@ -2393,6 +2393,44 @@
               "orig": "IMG_8632.jpeg|8090204"
             }
           ]
+        },
+        {
+          "category": "Food",
+          "caption": "At Milford Lodge, we stayed in the campervan site, not the lodge. The campervan site has a common kitchen, living room, laundry and showers which felt luxurious after 4 days in the van. ",
+          "photos": [
+            {
+              "file": "photos/milford-sound-mxlhc4cpaxo.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlhc4cpaxo.jpg",
+              "caption": "At the cafe in Milford Lodge",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_8612.jpeg|4689631"
+            },
+            {
+              "file": "photos/milford-sound-mxlhc4gni32.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlhc4gni32.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_8609.jpeg|4069874"
+            },
+            {
+              "file": "photos/milford-sound-mxlhc4ka22d.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlhc4ka22d.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0767.jpeg|3180693"
+            },
+            {
+              "file": "photos/milford-sound-mxlhc4o5grd.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlhc4o5grd.jpg",
+              "caption": "Not gourmet, but was tasty. This was made in the common kitchen, eggs done three ways. ",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0729.jpeg|2671058"
+            }
+          ]
         }
       ],
       "route": [
