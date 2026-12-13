@@ -2875,14 +2875,6 @@
           "caption": "",
           "photos": [
             {
-              "file": "photos/christchurch-mxlilp5k672.jpg",
-              "thumb": "photos/thumbs/christchurch-mxlilp5k672.jpg",
-              "caption": "At the Christchurch art gallery - I have been told, my stares are intense like this bird, a New Zealand river harrier",
-              "w": 1500,
-              "h": 2000,
-              "orig": "IMG_0859.jpeg|4887861"
-            },
-            {
               "file": "photos/christchurch-mxlilp8gb0v.jpg",
               "thumb": "photos/thumbs/christchurch-mxlilp8gb0v.jpg",
               "caption": "",
@@ -2899,12 +2891,20 @@
               "orig": "IMG_0858.jpeg|9230611"
             },
             {
-              "file": "photos/christchurch-mxlilpij0mt.jpg",
-              "thumb": "photos/thumbs/christchurch-mxlilpij0mt.jpg",
-              "caption": "",
+              "file": "photos/christchurch-mxlj1xg4ums.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlj1xg4ums.jpg",
+              "caption": "At the Christchurch art gallery - I have been told, my stares are intense like this bird, a New Zealand river harrier",
               "w": 1500,
               "h": 2000,
-              "orig": "IMG_0857.jpeg|10044555"
+              "orig": "IMG_0859.jpeg|3861170"
+            },
+            {
+              "file": "photos/christchurch-mxlj5ej7d7m.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlj5ej7d7m.jpg",
+              "caption": "The color contrast!",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0857.jpeg|2380669"
             }
           ]
         },
