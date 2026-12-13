@@ -203,10 +203,10 @@
     $('home').hidden = false;
     let list;
     try {
-      const site = await fetch('collections/site.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+      const site = await fetch('collections/site.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
       if (site.title) { $('homeTitle').textContent = site.title; document.title = site.title; }
       if (site.subtitle) $('homeLead').textContent = site.subtitle;
-      list = await fetch('collections/index.json').then(r => r.json());
+      list = await fetch('collections/index.json', { cache: 'no-cache' }).then(r => r.json());
     } catch (e) { return fail(e); }
     $('cards').innerHTML = (list.collections || []).map(c => `
       <a class="card" href="?c=${encodeURIComponent(c.id)}">
@@ -233,7 +233,7 @@
   let stopIdx = -1, cat = null;        // currently open stop and category tab
   let seq = [], seqPos = -1;           // lightbox photo sequence and position
 
-  fetch(base + 'album.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  fetch(base + 'album.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(a => { album = Album.normalise(a); start(); })
     .catch(fail);
 
@@ -381,7 +381,7 @@
     box.innerHTML = `${g.caption ? `<p class="gcap">${esc(g.caption)}</p>` : ''}
       <div class="grid">${g.photos.map((p, k) => `
         <button data-k="${k}" title="${esc(p.caption)}">
-          <span class="tw"><img loading="lazy" src="${esc(thumbUrl(p))}" alt="${esc(p.caption)}">${p.video ? '<span class="play">▶</span>' : ''}</span>
+          <span class="tw"><img loading="lazy" src="${esc(thumbUrl(p))}" alt="${esc(p.caption)}" onerror="this.closest('button').hidden=true">${p.video ? '<span class="play">▶</span>' : ''}</span>
           ${p.caption ? `<div class="tc">${esc(p.caption)}</div>` : ''}
         </button>`).join('')}</div>`;
     box.querySelectorAll('.grid button').forEach(b => b.onclick = () => {
