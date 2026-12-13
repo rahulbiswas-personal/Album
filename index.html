@@ -81,6 +81,10 @@
   .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 13px;
                  cursor: pointer; font-size: 13.5px; }
   .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  /* A short shake to draw the eye to the category tabs when a stop opens. */
+  @keyframes tabshake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-4px) rotate(-1deg); } 40% { transform: translateX(4px) rotate(1deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+  .tabs.shake button { animation: tabshake .5s ease-in-out; }
+  @media (prefers-reduced-motion: reduce) { .tabs.shake button { animation: none; } }
   .tabs .count { opacity: .6; margin-left: 4px; font-size: 12px; }
   .gcap { margin: 0 0 12px; color: #374151; font-style: italic; line-height: 1.5; white-space: pre-wrap; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 30%), 1fr)); gap: 6px; }
@@ -352,6 +356,7 @@
       renderCategory(); buildSeq(); setUrl(false);
     });
     $('backToAll').onclick = () => showOverview(true);
+    if (changed) shakeTabs();
     renderCategory(); buildSeq();
     $('stopNav').hidden = false;
     $('prevStop').disabled = i === 0;
@@ -372,6 +377,23 @@
       }
     }
     if (push) setUrl(true);
+  }
+
+  // Shake the category tabs at 0, 2 and 4 seconds after a stop opens (5 seconds in all).
+  // Stops early if a tab is tapped or another view opens.
+  let shakeTimers = [];
+  function shakeTabs() {
+    shakeTimers.forEach(clearTimeout); shakeTimers = [];
+    const tabs = $('panelBody').querySelector('.tabs');
+    if (!tabs || tabs.children.length < 2) return;
+    const stopShaking = () => { shakeTimers.forEach(clearTimeout); shakeTimers = []; tabs.classList.remove('shake'); };
+    tabs.addEventListener('click', stopShaking, { once: true });
+    [0, 2000, 4000].forEach(t => shakeTimers.push(setTimeout(() => {
+      if (!tabs.isConnected) return stopShaking();
+      tabs.classList.remove('shake'); void tabs.offsetWidth;   // restart the animation
+      tabs.classList.add('shake');
+      shakeTimers.push(setTimeout(() => tabs.classList.remove('shake'), 500));
+    }, t)));
   }
 
   function renderCategory() {
