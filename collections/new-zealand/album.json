@@ -2331,7 +2331,70 @@
       "to": "2026-11-30",
       "arriveBy": "drive",
       "note": "Milford Sound — a “Sound” is an inlet from sea or ocean that is larger than a bay. Milford Sound is in Fiordland National Park. ",
-      "groups": [],
+      "groups": [
+        {
+          "category": "Hiking",
+          "caption": "We hiked a part of the Milford Track, which is a 6.7 miles mostly flat rocky trail. This section is known as  Sandfly point to Great Falls.There a sandflies — really tiny, quit mosquito like bug similar to midges in Scotland — and their bites are soooo itchy!",
+          "photos": [
+            {
+              "file": "photos/milford-sound-mxlh7zhew49.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlh7zhew49.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0775.jpeg|10339062"
+            },
+            {
+              "file": "photos/milford-sound-mxlh7zlolu7.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlh7zlolu7.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0780.jpeg|3690798"
+            },
+            {
+              "file": "photos/milford-sound-mxlh7zqgax0.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlh7zqgax0.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0787.jpeg|6935667"
+            },
+            {
+              "file": "photos/milford-sound-mxlh7zuytms.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlh7zuytms.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0789.jpeg|5356656"
+            },
+            {
+              "file": "photos/milford-sound-mxlh7zy5iis.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlh7zy5iis.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 925,
+              "orig": "IMG_8627.jpeg|3592541"
+            },
+            {
+              "file": "photos/milford-sound-mxlh802sh9k.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlh802sh9k.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8630.jpeg|5598698"
+            },
+            {
+              "file": "photos/milford-sound-mxlh806ljfc.jpg",
+              "thumb": "photos/thumbs/milford-sound-mxlh806ljfc.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8632.jpeg|8090204"
+            }
+          ]
+        }
+      ],
       "route": [
         [
           -44.70319,
