@@ -2814,7 +2814,7 @@
       "from": "2026-12-02",
       "to": "2026-12-04",
       "arriveBy": "flight",
-      "note": "",
+      "note": "After three weeks, we were a little tired and Christchurch provided the perfect low key exploration we could handle, museum, running & food!",
       "groups": [
         {
           "category": "Running",
@@ -2859,6 +2859,122 @@
               "w": 2000,
               "h": 1500,
               "orig": "IMG_0856.jpeg|6348058"
+            }
+          ]
+        },
+        {
+          "category": "Others",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/christchurch-mxlilp5k672.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlilp5k672.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0859.jpeg|4887861"
+            },
+            {
+              "file": "photos/christchurch-mxlilp8gb0v.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlilp8gb0v.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0850.jpeg|943238"
+            },
+            {
+              "file": "photos/christchurch-mxlilpdja0q.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlilpdja0q.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0858.jpeg|9230611"
+            },
+            {
+              "file": "photos/christchurch-mxlilpij0mt.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlilpij0mt.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0857.jpeg|10044555"
+            }
+          ]
+        },
+        {
+          "category": "Food",
+          "caption": "",
+          "photos": [
+            {
+              "file": "photos/christchurch-mxlimgzpw5f.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimgzpw5f.jpg",
+              "caption": "",
+              "w": 925,
+              "h": 2000,
+              "orig": "IMG_8725.jpeg|1679442"
+            },
+            {
+              "file": "photos/christchurch-mxlimh2dtt7.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimh2dtt7.jpg",
+              "caption": "",
+              "w": 924,
+              "h": 2000,
+              "orig": "IMG_8726.jpeg|2355496"
+            },
+            {
+              "file": "photos/christchurch-mxlimh525nt.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimh525nt.jpg",
+              "caption": "",
+              "w": 925,
+              "h": 2000,
+              "orig": "IMG_8727.jpeg|1148683"
+            },
+            {
+              "file": "photos/christchurch-mxlimh8sdj5.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimh8sdj5.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0860.jpeg|2386029"
+            },
+            {
+              "file": "photos/christchurch-mxlimhb9lc0.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimhb9lc0.jpg",
+              "caption": "",
+              "w": 924,
+              "h": 2000,
+              "orig": "IMG_8728.jpeg|2096248"
+            },
+            {
+              "file": "photos/christchurch-mxlimhdzwxf.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimhdzwxf.jpg",
+              "caption": "",
+              "w": 924,
+              "h": 2000,
+              "orig": "IMG_8729.jpeg|1327310"
+            },
+            {
+              "file": "photos/christchurch-mxlimhfzrq4.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimhfzrq4.jpg",
+              "caption": "",
+              "w": 924,
+              "h": 2000,
+              "orig": "IMG_8730.jpeg|1100004"
+            },
+            {
+              "file": "photos/christchurch-mxlimhim2ir.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimhim2ir.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8712.jpeg|2452645"
+            },
+            {
+              "file": "photos/christchurch-mxlimhkuaso.jpg",
+              "thumb": "photos/thumbs/christchurch-mxlimhkuaso.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8714.jpeg|852822"
             }
           ]
         }
