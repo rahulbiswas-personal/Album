@@ -2013,8 +2013,143 @@
       "from": "2026-11-28",
       "to": "2026-11-29",
       "arriveBy": "drive",
-      "note": "",
-      "groups": [],
+      "note": "A beautiful town centered around Lake Wanaka. The main activity here was Roy’s Peak",
+      "groups": [
+        {
+          "category": "Hiking",
+          "caption": "Roy’s Peak Track is 8.85 miles with 4,171 ft of elevation gain. Thankfully, no scrambling over rocks but steep uphill climb all the way with most of the trail being exposed. ",
+          "photos": [
+            {
+              "file": "photos/wanaka-mxle5amvnfa.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5amvnfa.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 924,
+              "orig": "IMG_8525.jpeg|669339"
+            },
+            {
+              "file": "photos/wanaka-mxle5as22az.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5as22az.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0701.jpeg|3455940"
+            },
+            {
+              "file": "photos/wanaka-mxle5axr9x9.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5axr9x9.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0606.jpeg|5603556"
+            },
+            {
+              "file": "photos/wanaka-mxle5b25g0h.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5b25g0h.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0614.jpeg|3308575"
+            },
+            {
+              "file": "photos/wanaka-mxle5b70rgk.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5b70rgk.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 968,
+              "orig": "IMG_0617.jpeg|6702211"
+            },
+            {
+              "file": "photos/wanaka-mxle5bd1dqo.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5bd1dqo.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0635.jpeg|4472152"
+            },
+            {
+              "file": "photos/wanaka-mxle5bisx52.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5bisx52.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0626.jpeg|2822773"
+            },
+            {
+              "file": "photos/wanaka-mxle5bnpbyt.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5bnpbyt.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0640.jpeg|3108037"
+            },
+            {
+              "file": "photos/wanaka-mxle5bu0h2h.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5bu0h2h.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0648.jpeg|7504354"
+            },
+            {
+              "file": "photos/wanaka-mxle5bylxt6.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5bylxt6.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0645.jpeg|2558200"
+            },
+            {
+              "file": "photos/wanaka-mxle5c4d7kj.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5c4d7kj.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 603,
+              "orig": "IMG_0655.jpeg|11237043"
+            },
+            {
+              "file": "photos/wanaka-mxle5c8afjz.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5c8afjz.jpg",
+              "caption": "The track goes through private land with lots of lambs!",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0674.jpeg|1853485"
+            },
+            {
+              "file": "photos/wanaka-mxle5cdf37r.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5cdf37r.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0679.jpeg|4366310"
+            },
+            {
+              "file": "photos/wanaka-mxle5cjsqb0.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5cjsqb0.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0681.jpeg|10254713"
+            },
+            {
+              "file": "photos/wanaka-mxle5cpt5dn.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5cpt5dn.jpg",
+              "caption": "",
+              "w": 1500,
+              "h": 2000,
+              "orig": "IMG_0690.jpeg|4030170"
+            },
+            {
+              "file": "photos/wanaka-mxle5cvg2qn.jpg",
+              "thumb": "photos/thumbs/wanaka-mxle5cvg2qn.jpg",
+              "caption": "",
+              "w": 2000,
+              "h": 1500,
+              "orig": "IMG_0693.jpeg|7688441"
+            }
+          ]
+        }
+      ],
       "route": [
         [
           -43.71954,
